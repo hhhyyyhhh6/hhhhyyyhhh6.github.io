@@ -1,142 +1,260 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>双语播客内容管理</title>
-  <style>
-    /* 基础样式 */
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-      font-family: Arial, "微软雅黑", sans-serif;
-    }
-    .container {
-      max-width: 1200px;
-      margin: 20px auto;
-      padding: 0 20px;
-    }
-    .filter {
-      margin-bottom: 20px;
-      display: flex;
-      gap: 10px;
-      align-items: center;
-    }
-    #search {
-      flex: 1;
-      padding: 8px 12px;
-      border: 1px solid #ddd;
-      border-radius: 4px;
-    }
-    #ep {
-      padding: 8px 12px;
-      border: 1px solid #ddd;
-      border-radius: 4px;
-    }
-    .item {
-      padding: 15px;
-      border: 1px solid #eee;
-      border-radius: 6px;
-      margin-bottom: 10px;
-    }
-    .item .episode {
-      font-size: 12px;
-      color: #666;
-      margin-bottom: 8px;
-    }
-    .item .cn {
-      font-size: 16px;
-      margin-bottom: 8px;
-      color: #333;
-    }
-    .item .en {
-      font-size: 15px;
-      color: #555;
-      line-height: 1.5;
-    }
-    .copy {
-      margin-top: 10px;
-      padding: 6px 12px;
-      background: #007bff;
-      color: white;
-      border: none;
-      border-radius: 4px;
-      cursor: pointer;
-      display: inline-block;
-      font-size: 14px;
-    }
-    .copy:hover {
-      background: #0056b3;
-    }
-    #page {
-      margin-top: 20px;
-      display: flex;
-      gap: 8px;
-      align-items: center;
-    }
-    #page button {
-      padding: 8px 16px;
-      border: 1px solid #ddd;
-      border-radius: 4px;
-      cursor: pointer;
-      background: white;
-    }
-    #page button.active {
-      background: #007bff;
-      color: white;
-      border-color: #007bff;
-    }
-    #page button:disabled {
-      cursor: not-allowed;
-      opacity: 0.5;
-    }
-    .empty {
-      text-align: center;
-      padding: 40px;
-      color: #999;
-    }
-    #toast {
-      position: fixed;
-      top: 20px;
-      left: 50%;
-      transform: translateX(-50%);
-      padding: 10px 20px;
-      background: rgba(0, 0, 0, 0.7);
-      color: white;
-      border-radius: 4px;
-      opacity: 0;
-      transition: opacity 0.3s;
-      pointer-events: none;
-    }
-    #toast.show {
-      opacity: 1;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>岭南非遗平行语料库</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:system-ui, sans-serif}
+body{background:#f7f8fa;padding:20px;color:#333}
+.container{max-width:1100px;margin:0 auto}
+.header{text-align:center;margin-bottom:24px}
+.header h1{font-size:24px;color:#1a73e8;margin-bottom:6px}
+.header p{color:#666;font-size:14px}
+
+.tab-bar{display:flex;gap:2px;margin-bottom:20px;border-bottom:1px solid #ddd}
+.tab-bar button{padding:10px 20px;background:#eee;border:none;border-radius:8px 8px 0 0;cursor:pointer}
+.tab-bar button.active{background:#1a73e8;color:white}
+
+.search-bar{display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap}
+.search-bar input{flex:1;min-width:200px;padding:12px 16px;border:1px solid #ddd;border-radius:8px}
+.search-bar select{padding:12px 16px;border:1px solid #ddd;border-radius:8px;min-width:180px}
+.search-bar button{padding:12px 18px;background:#1a73e8;color:white;border:none;border-radius:8px;cursor:pointer}
+.search-bar button.gray{background:#666}
+
+.example-box{background:#f0f7ff;padding:12px 16px;border-radius:8px;margin-bottom:16px;border:1px solid #deefff}
+.example-box .title{font-size:13px;color:#1a73e8;margin-bottom:8px;font-weight:600}
+.example-box .examples{display:flex;flex-wrap:wrap;gap:8px;font-size:14px}
+.example-box .examples span{background:white;padding:4px 10px;border-radius:4px;border:1px solid #eee;color:#666}
+
+.vocab-box{background:#e8f0fe;padding:14px 16px;border-radius:8px;margin-bottom:16px;border-left:4px solid #1a73e8}
+.vocab-box .title{font-size:13px;color:#555;margin-bottom:6px}
+.vocab-box .cn{font-size:16px;margin-bottom:6px}
+.vocab-box .en{font-size:15px;color:#333}
+
+.error-box{background:#ffebee;padding:14px 16px;border-radius:8px;margin-bottom:16px;border-left:4px solid #f44336;color:#b71c1c}
+
+.item{
+    background:white;
+    border-radius:10px;
+    padding:18px;
+    margin-bottom:12px;
+    box-shadow:0 1px 3px rgba(0,0,0,0.06);
+    position:relative;
+}
+.episode-tag{
+    position:absolute;
+    top:12px;
+    right:16px;
+    font-size:12px;
+    color:#1a73e8;
+    background:#e8f0fe;
+    padding:2px 8px;
+    border-radius:12px;
+    font-weight:500;
+}
+.item .cn{margin-bottom:8px;font-size:15px;margin-top:8px}
+.item .en{font-size:14px;color:#555;margin-bottom:8px}
+.item .copy{font-size:13px;color:#1a73e8;cursor:pointer}
+.copy:hover{text-decoration:underline}
+.hl{background:#fff340;padding:1px 2px}
+.empty{text-align:center;padding:40px;color:#999}
+.pagination{display:flex;justify-content:center;gap:8px;margin-top:20px}
+.pagination button{padding:6px 12px;border:1px solid #ddd;background:white;border-radius:6px}
+.pagination button.active{background:#1a73e8;color:white}
+
+.panel{display:none}
+.panel.active{display:block}
+</style>
 </head>
 <body>
-  <div class="container">
-    <!-- 筛选区域 -->
-    <div class="filter">
-      <input type="text" id="search" placeholder="搜索中文/英文内容...">
-      <select id="ep">
-        <option value="all">全部集数</option>
-      </select>
-    </div>
-
-    <!-- 内容列表 -->
-    <div id="list"></div>
-
-    <!-- 分页区域 -->
-    <div id="page"></div>
-
-    <!-- 复制提示 -->
-    <div id="toast">复制成功</div>
+<div class="container">
+  <div class="header">
+    <h1>岭南非遗平行语料库</h1>
+    <p>Chinese-English Parallel Corpus of Lingnan ICH</p>
   </div>
 
-  <script>
-    // 原始文本数据（修正了 herhistory 拼写错误）
-    const raw = `# Episode 01: 中国蓝
+  <div class="tab-bar">
+    <button class="active" onclick="switchTab('vocab-tab')">一对一词汇查询</button>
+    <button onclick="switchTab('corpus-tab')">语料库全文查询</button>
+  </div>
+
+  <div id="vocab-tab" class="panel active">
+    <div class="search-bar">
+      <input id="vocab-input" placeholder="输入中文/英文词汇查询精准翻译" type="text">
+      <button onclick="searchVocab()">查询</button>
+      <button class="gray" onclick="resetVocab()">清空</button>
+    </div>
+    <div id="vocab-result"></div>
+  </div>
+
+  <div id="corpus-tab" class="panel">
+    <div class="search-bar">
+      <input id="corpus-input" placeholder="输入中文/英文词汇查询……" type="text">
+      
+      <!-- 12期完整筛选 -->
+      <select id="episode-filter">
+        <option value="all">全部分集</option>
+        <option value="01">Episode 01: 中国蓝</option>
+        <option value="02">Episode 02: 满洲窗</option>
+        <option value="03">Episode 03: 枫溪通花瓷</option>
+        <option value="04">Episode 04: 广东汉乐</option>
+        <option value="05">Episode 05: 英歌舞</option>
+        <option value="06">Episode 06: 醒狮</option>
+        <option value="07">Episode 07: 凉茶</option>
+        <option value="08">Episode 08: 澳门大三巴</option>
+        <option value="09">Episode 09: 汉剧</option>
+        <option value="10">Episode 10: 粤剧</option>
+        <option value="11">Episode 11: 佛山祖庙庙会</option>
+        <option value="12">Episode 12: 广府南音</option>
+      </select>
+
+      <button onclick="searchCorpus()">查询</button>
+      <button class="gray" onclick="resetCorpus()">清空</button>
+    </div>
+
+    <div id="list"></div>
+    <div class="pagination" id="pagination"></div>
+  </div>
+</div>
+
+<script>
+const vocabMap = {
+  "岭南":"Lingnan",
+  "中国蓝":"China Blue",
+  "扎染":"tie-dyeing",
+  "靛蓝":"indigo",
+  "绞缬":"Jiao Xie",
+  "天工开物":"Tiangong Kaiwu",
+  "满洲窗":"Manchurian Window",
+  "枫溪通花瓷":"Tonghua porcelain",
+  "通花瓷":"Tonghua porcelain",
+  "广东汉乐":"Guangdong Han Music",
+  "英歌舞":"Yingge Dance",
+  "醒狮":"Awakening Lion",
+  "南狮":"Southern Lion Dance",
+  "凉茶":"liangcha",
+  "癍痧":"Ban Sha",
+  "五花茶":"Wu Hua Cha",
+  "大三巴":"Ruins of St. Paul’s",
+  "澳门大三巴":"Ruins of St. Paul’s",
+  "汉剧":"Guangdong Han Opera",
+  "粤剧":"Cantonese Opera",
+  "佛山祖庙庙会":"Foshan Zumiao Temple Fair",
+  "广府南音":"Guangfu Nanyin",
+  "非遗":"intangible cultural heritage",
+  "非物质文化遗产":"intangible cultural heritage",
+  "传承人":"inheritor",
+  "粤港澳大湾区":"Greater Bay Area",
+  "骑楼":"arcade house",
+  "彩色玻璃":"stained glass",
+  "木雕":"wood carving",
+  "镂空":"openwork",
+  "雕刻":"carving",
+  "堆塑":"raised sculpture",
+  "唢呐":"Suona",
+  "二胡":"Erhu",
+  "古琴":"Guqin",
+  "扬琴":"Yangqin",
+  "椰胡":"Yehu",
+  "将军令":"The General’s Command",
+  "水浒传":"Water Margin",
+  "木拍板":"wooden clappers",
+  "脸谱":"face painting",
+  "大头佛":"Big-Headed Buddha",
+  "牡丹":"peony",
+  "水袖":"water sleeves",
+  "戏曲":"opera",
+  "庙会":"temple fair",
+  "文化遗产":"cultural heritage",
+  "手工":"handmade",
+  "手工艺":"handicraft",
+  "染缸":"dye vat",
+  "蓝草":"indigo plant",
+  "瓷器":"porcelain",
+  "陶瓷":"ceramics",
+  "乐器":"instrument",
+  "舞狮":"lion dance",
+  "广府":"Guangfu",
+  "客家":"Hakka",
+  "潮汕":"Chaoshan",
+  "北帝":"Northern Emperor",
+  "煎堆":"jiandui",
+  "双皮奶":"shuang pi nai",
+  "肠粉":"changfen",
+  "糖人":"sugar figurine",
+  "面人":"dough figurine",
+  "高胡":"gaohu",
+  "锣鼓":"gongs and drums",
+  "联合国教科文组织":"UNESCO",
+
+  "Lingnan":"岭南",
+  "China Blue":"中国蓝",
+  "tie-dyeing":"扎染",
+  "indigo":"靛蓝",
+  "Jiao Xie":"绞缬",
+  "Tiangong Kaiwu":"天工开物",
+  "Manchurian Window":"满洲窗",
+  "Tonghua porcelain":"通花瓷",
+  "Guangdong Han Music":"广东汉乐",
+  "Yingge Dance":"英歌舞",
+  "Awakening Lion":"醒狮",
+  "Southern Lion Dance":"南狮",
+  "liangcha":"凉茶",
+  "Ban Sha":"癍痧",
+  "Wu Hua Cha":"五花茶",
+  "Ruins of St. Paul’s":"大三巴",
+  "Guangdong Han Opera":"汉剧",
+  "Cantonese Opera":"粤剧",
+  "Foshan Zumiao Temple Fair":"佛山祖庙庙会",
+  "Guangfu Nanyin":"广府南音",
+  "intangible cultural heritage":"非物质文化遗产",
+  "inheritor":"传承人",
+  "Greater Bay Area":"粤港澳大湾区",
+  "arcade house":"骑楼",
+  "stained glass":"彩色玻璃",
+  "wood carving":"木雕",
+  "openwork":"镂空",
+  "carving":"雕刻",
+  "raised sculpture":"堆塑",
+  "Suona":"唢呐",
+  "Erhu":"二胡",
+  "Guqin":"Guqin",
+  "Yangqin":"扬琴",
+  "Yehu":"椰胡",
+  "The General’s Command":"将军令",
+  "Water Margin":"水浒传",
+  "wooden clappers":"木拍板",
+  "face painting":"脸谱",
+  "Big-Headed Buddha":"大头佛",
+  "peony":"牡丹",
+  "water sleeves":"水袖",
+  "opera":"戏曲",
+  "temple fair":"庙会",
+  "cultural heritage":"cultural heritage",
+  "handmade":"手工",
+  "handicraft":"handicraft",
+  "dye vat":"染缸",
+  "indigo plant":"蓝草",
+  "porcelain":"瓷器",
+  "ceramics":"ceramics",
+  "instrument":"instrument",
+  "lion dance":"舞狮",
+  "Guangfu":"广府",
+  "Hakka":"客家",
+  "Chaoshan":"潮汕",
+  "Northern Emperor":"北帝",
+  "jiandui":"煎堆",
+  "shuang pi nai":"双皮奶",
+  "changfen":"肠粉",
+  "sugar figurine":"糖人",
+  "dough figurine":"面人",
+  "gaohu":"高胡",
+  "gongs and drums":"gongs and drums",
+  "UNESCO":"联合国教科文组织"
+};
+
+const raw = `# Episode 01: 中国蓝
 朋友们好！ ||| Hey friends!
 今天我想聊一种美好、古老…… 或许还有点争议的东西。 ||| Today, I want to talk about something beautiful, ancient… and maybe a little controversial.
 它和蓝色有关。 ||| It’s about blue.
@@ -879,192 +997,117 @@
 但无论形式如何创新，南音的灵魂始终未变：温润、真挚、含蓄，深深扎根于百姓的真实生活与情感之中。 ||| However, no matter how its form adapts, the soul of Nanyin remains unchanged: gentle, sincere, understated, and deeply rooted in the real lives and emotions of the people.
 本期播客到这里就全部结束了，感谢您的收听与支持，再见。 ||| This is all for our podcast.Thank you for your listening and support.bye.
 
+
 `;
 
-    // 解析数据
-    let data = [];
-    let episodes = [];
-    const lines = raw.trim().split('\n');
-    let currentEpisode = '';
+// 12期名称映射
+const episodeNameMap = {
+  '01': 'Episode 01: 中国蓝',
+  '02': 'Episode 02: 满洲窗',
+  '03': 'Episode 03: 枫溪通花瓷',
+  '04': 'Episode 04: 广东汉乐',
+  '05': 'Episode 05: 英歌舞',
+  '06': 'Episode 06: 醒狮',
+  '07': 'Episode 07: 凉茶',
+  '08': 'Episode 08: 澳门大三巴',
+  '09': 'Episode 09: 汉剧',
+  '10': 'Episode 10: 粤剧',
+  '11': 'Episode 11: 佛山祖庙庙会',
+  '12': 'Episode 12: 广府南音'
+};
 
-    // 解析每一行，提取集数和双语内容
-    lines.forEach(line => {
-      line = line.trim();
-      if (line.startsWith('# Episode')) {
-        currentEpisode = line.replace('# ', '');
-        if (!episodes.includes(currentEpisode)) {
-          episodes.push(currentEpisode);
-        }
-      } else if (line.includes('|||') && currentEpisode) {
-        const [cn, en] = line.split('|||').map(item => item.trim());
-        if (cn && en) {
-          data.push({
-            episode: currentEpisode,
-            cn: cn,
-            en: en
-          });
-        }
-      }
-    });
+// 解析语料
+let corpusData = [];
+const episodes = raw.split(/^# Episode /m).filter(ep => ep.trim());
+episodes.forEach((ep, idx) => {
+  const epNum = (idx).toString().padStart(2, '0');
+  const lines = ep.split('\n').filter(line => line.trim() && line.includes('|||'));
+  lines.forEach(line => {
+    const [cn, en] = line.split('|||').map(str => str.trim());
+    corpusData.push({ episode: epNum, cn, en });
+  });
+});
 
-    // 填充集数下拉框
-    const epSelect = document.getElementById('ep');
-    episodes.forEach(ep => {
-      const option = document.createElement('option');
-      option.value = ep;
-      option.textContent = ep;
-      epSelect.appendChild(option);
-    });
+let currentPage = 1;
+const pageSize = 10;
+let filteredData = [...corpusData];
 
-    // 分页配置
-    const PAGE_SIZE = 20;
-    let currentPage = 1;
-    let filteredData = [...data];
+function switchTab(tabId) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-bar button').forEach(b => b.classList.remove('active'));
+  document.getElementById(tabId).classList.add('active');
+  event.target.classList.add('active');
+}
 
-    // 渲染列表
-    function renderList(list) {
-      const listEl = document.getElementById('list');
-      const pageCount = Math.ceil(list.length / PAGE_SIZE);
-      const start = (currentPage - 1) * PAGE_SIZE;
-      const end = start + PAGE_SIZE;
-      const paginatedData = list.slice(start, end);
+function searchVocab() {
+  const input = document.getElementById('vocab-input').value.trim();
+  const el = document.getElementById('vocab-result');
+  if (!input) { el.innerHTML = '<div class="error-box">请输入词汇</div>'; return; }
+  if (vocabMap[input]) {
+    el.innerHTML = `<div class="vocab-box"><div class="title">翻译</div><div class="cn">${input}</div><div class="en">${vocabMap[input]}</div></div>`;
+  } else {
+    el.innerHTML = '<div class="error-box">未找到翻译</div>';
+  }
+}
 
-      if (paginatedData.length === 0) {
-        listEl.innerHTML = '<div class="empty">暂无相关内容</div>';
-        renderPagination(0); // 传入0表示无数据
-        return;
-      }
+function resetVocab() {
+  document.getElementById('vocab-input').value = '';
+  document.getElementById('vocab-result').innerHTML = '';
+}
 
-      listEl.innerHTML = paginatedData.map(item => `
-        <div class="item">
-          <div class="episode">${item.episode}</div>
-          <div class="cn">${item.cn}</div>
-          <div class="en">${item.en}</div>
-          <button class="copy" onclick="copyText(this)">复制本条</button>
-        </div>
-      `).join('');
+function searchCorpus() {
+  const kw = document.getElementById('corpus-input').value.toLowerCase();
+  const ep = document.getElementById('episode-filter').value;
+  currentPage = 1;
+  let data = ep === 'all' ? [...corpusData] : corpusData.filter(i => i.episode === ep);
+  if (kw) data = data.filter(i => i.cn.toLowerCase().includes(kw) || i.en.toLowerCase().includes(kw));
+  filteredData = data;
+  renderCorpusList();
+  renderPagination();
+}
 
-      renderPagination(pageCount);
+function resetCorpus() {
+  document.getElementById('corpus-input').value = '';
+  document.getElementById('episode-filter').value = 'all';
+  filteredData = [...corpusData];
+  currentPage = 1;
+  renderCorpusList();
+  renderPagination();
+}
+
+function renderCorpusList() {
+  const el = document.getElementById('list');
+  const kw = document.getElementById('corpus-input').value.toLowerCase();
+  const start = (currentPage-1)*pageSize;
+  const page = filteredData.slice(start, start+pageSize);
+  
+  if (page.length === 0) { el.innerHTML = '<div class="empty">暂无结果</div>'; return; }
+  
+  el.innerHTML = page.map(item => {
+    let cn = item.cn, en = item.en;
+    const tag = episodeNameMap[item.episode];
+    if (kw) {
+      const reg = new RegExp(kw, 'gi');
+      cn = cn.replace(reg, m=>`<span class="hl">${m}</span>`);
+      en = en.replace(reg, m=>`<span class="hl">${m}</span>`);
     }
+    return `<div class="item"><div class="episode-tag">${tag}</div><div class="cn">${cn}</div><div class="en">${en}</div><div class="copy" onclick="copyText('${item.cn} ||| ${item.en}')">复制</div></div>`;
+  }).join('');
+}
 
-    // 渲染分页
-    function renderPagination(pageCount) {
-      const pageEl = document.getElementById('page');
-      pageEl.innerHTML = '';
+function renderPagination() {
+  const el = document.getElementById('pagination');
+  const total = Math.ceil(filteredData.length / pageSize);
+  if (total <= 1) { el.innerHTML = ''; return; }
+  let html = '';
+  for (let i=1; i<=total; i++) {
+    html += `<button class="${i===currentPage?'active':''}" onclick="changePage(${i})">${i}</button>`;
+  }
+  el.innerHTML = html;
+}
 
-      if (pageCount <= 1) return;
-
-      // 上一页
-      const prevBtn = document.createElement('button');
-      prevBtn.textContent = '上一页';
-      prevBtn.disabled = currentPage === 1;
-      prevBtn.addEventListener('click', () => {
-        if (currentPage > 1) {
-          currentPage--;
-          renderList(filteredData);
-        }
-      });
-      pageEl.appendChild(prevBtn);
-
-      // 页码（最多显示5个页码，优化长分页）
-      const showPages = 5;
-      let startPage = Math.max(1, currentPage - Math.floor(showPages / 2));
-      let endPage = Math.min(pageCount, startPage + showPages - 1);
-      if (endPage - startPage + 1 < showPages) {
-        startPage = Math.max(1, endPage - showPages + 1);
-      }
-
-      for (let i = startPage; i <= endPage; i++) {
-        const btn = document.createElement('button');
-        btn.textContent = i;
-        if (i === currentPage) btn.classList.add('active');
-        btn.addEventListener('click', () => {
-          currentPage = i;
-          renderList(filteredData);
-        });
-        pageEl.appendChild(btn);
-      }
-
-      // 下一页
-      const nextBtn = document.createElement('button');
-      nextBtn.textContent = '下一页';
-      nextBtn.disabled = currentPage === pageCount;
-      nextBtn.addEventListener('click', () => {
-        if (currentPage < pageCount) {
-          currentPage++;
-          renderList(filteredData);
-        }
-      });
-      pageEl.appendChild(nextBtn);
-    }
-
-    // 复制文本（兼容处理）
-    function copyText(el) {
-      const item = el.closest('.item');
-      const cnText = item.querySelector('.cn').textContent;
-      const enText = item.querySelector('.en').textContent;
-      const text = `${cnText}\n${enText}`;
-
-      // 兼容剪贴板API
-      if (navigator.clipboard) {
-        navigator.clipboard.writeText(text).then(success, fail);
-      } else {
-        // 降级方案：创建文本域复制
-        const textarea = document.createElement('textarea');
-        textarea.value = text;
-        document.body.appendChild(textarea);
-        textarea.select();
-        document.execCommand('copy');
-        document.body.removeChild(textarea);
-        success();
-      }
-
-      // 复制成功
-      function success() {
-        const toast = document.getElementById('toast');
-        toast.textContent = '复制成功';
-        toast.classList.add('show');
-        setTimeout(() => {
-          toast.classList.remove('show');
-        }, 2000);
-      }
-
-      // 复制失败
-      function fail() {
-        const toast = document.getElementById('toast');
-        toast.textContent = '复制失败，请手动复制';
-        toast.classList.add('show');
-        setTimeout(() => {
-          toast.classList.remove('show');
-        }, 2000);
-      }
-    }
-
-    // 搜索和筛选
-    function filterData() {
-      const searchVal = document.getElementById('search').value.toLowerCase().trim();
-      const epVal = document.getElementById('ep').value;
-      
-      filteredData = data.filter(item => {
-        const matchSearch = item.cn.toLowerCase().includes(searchVal) || item.en.toLowerCase().includes(searchVal);
-        const matchEp = epVal === 'all' || item.episode === epVal;
-        return matchSearch && matchEp;
-      });
-      
-      currentPage = 1; // 重置页码
-      renderList(filteredData);
-    }
-
-    // 绑定事件（防抖优化）
-    let searchTimer = null;
-    document.getElementById('search').addEventListener('input', () => {
-      clearTimeout(searchTimer);
-      searchTimer = setTimeout(filterData, 300); // 输入防抖，避免频繁触发
-    });
-    document.getElementById('ep').addEventListener('change', filterData);
-
-    // 初始化
-    renderList(filteredData);
-  </script>
+function changePage(n) { currentPage = n; renderCorpusList(); renderPagination(); }
+function copyText(t) { navigator.clipboard.writeText(t); const btn=event.target; const o=btn.textContent; btn.textContent='已复制'; setTimeout(()=>btn.textContent=o,1000); }
+</script>
 </body>
 </html>
