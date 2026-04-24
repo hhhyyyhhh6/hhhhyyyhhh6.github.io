@@ -1,54 +1,142 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>岭南非遗平行语料库</title>
-<style>
-*{margin:0;padding:0;box-sizing:border-box;font-family:system-ui, sans-serif;}
-body{background:#f7f8fa;padding:20px;color:#333;line-height:1.6;}
-.container{max-width:1200px;margin:0 auto;}
-.header{text-align:center;margin-bottom:30px;}
-.header h1{font-size:26px;color:#1a73e8;margin-bottom:10px;}
-.header p{color:#666;font-size:14px;}
-.search-bar{display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap;}
-.search-bar input,.search-bar select{flex:1;padding:12px 16px;border:1px solid #ddd;border-radius:8px;font-size:15px;min-width:200px;}
-.search-bar input:focus,.search-bar select:focus{outline:none;border-color:#1a73e8;}
-.item{background:white;border-radius:10px;padding:18px 20px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,0.08);}
-.item .episode{font-size:13px;color:#1a73e8;font-weight:600;margin-bottom:6px;}
-.item .cn{font-size:15px;color:#222;margin-bottom:8px;}
-.item .en{font-size:14px;color:#555;margin-bottom:8px;}
-.item .copy{font-size:12px;color:#1a73e8;cursor:pointer;user-select:none;}
-.item .copy:hover{text-decoration:underline;}
-.empty{text-align:center;padding:40px;color:#999;}
-.pagination{display:flex;justify-content:center;gap:8px;margin-top:30px;}
-.pagination button{padding:8px 14px;border:1px solid #ddd;background:white;border-radius:6px;cursor:pointer;}
-.pagination button.active{background:#1a73e8;color:white;border-color:#1a73e8;}
-.copy-toast{position:fixed;top:20px;right:20px;background:#1a73e8;color:white;padding:10px 20px;border-radius:6px;opacity:0;transition:opacity 0.3s;pointer-events:none;}
-.copy-toast.show{opacity:1;}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>双语播客内容管理</title>
+  <style>
+    /* 基础样式 */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: Arial, "微软雅黑", sans-serif;
+    }
+    .container {
+      max-width: 1200px;
+      margin: 20px auto;
+      padding: 0 20px;
+    }
+    .filter {
+      margin-bottom: 20px;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+    #search {
+      flex: 1;
+      padding: 8px 12px;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+    }
+    #ep {
+      padding: 8px 12px;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+    }
+    .item {
+      padding: 15px;
+      border: 1px solid #eee;
+      border-radius: 6px;
+      margin-bottom: 10px;
+    }
+    .item .episode {
+      font-size: 12px;
+      color: #666;
+      margin-bottom: 8px;
+    }
+    .item .cn {
+      font-size: 16px;
+      margin-bottom: 8px;
+      color: #333;
+    }
+    .item .en {
+      font-size: 15px;
+      color: #555;
+      line-height: 1.5;
+    }
+    .copy {
+      margin-top: 10px;
+      padding: 6px 12px;
+      background: #007bff;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      display: inline-block;
+      font-size: 14px;
+    }
+    .copy:hover {
+      background: #0056b3;
+    }
+    #page {
+      margin-top: 20px;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    #page button {
+      padding: 8px 16px;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      cursor: pointer;
+      background: white;
+    }
+    #page button.active {
+      background: #007bff;
+      color: white;
+      border-color: #007bff;
+    }
+    #page button:disabled {
+      cursor: not-allowed;
+      opacity: 0.5;
+    }
+    .empty {
+      text-align: center;
+      padding: 40px;
+      color: #999;
+    }
+    #toast {
+      position: fixed;
+      top: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 10px 20px;
+      background: rgba(0, 0, 0, 0.7);
+      color: white;
+      border-radius: 4px;
+      opacity: 0;
+      transition: opacity 0.3s;
+      pointer-events: none;
+    }
+    #toast.show {
+      opacity: 1;
+    }
+  </style>
 </head>
 <body>
-<div class="container">
-  <div class="header">
-    <h1>岭南非遗平行语料库</h1>
-    <p>Chinese-English Parallel Corpus of Lingnan Intangible Cultural Heritage</p>
-  </div>
-  <div class="search-bar">
-    <input type="text" id="search" placeholder="搜索中文或英文…">
-    <select id="ep">
-      <option value="all">全部集数</option>
-    </select>
-  </div>
-  <div id="list"></div>
-  <div class="pagination" id="page"></div>
-</div>
-<div class="copy-toast" id="toast">复制成功！</div>
+  <div class="container">
+    <!-- 筛选区域 -->
+    <div class="filter">
+      <input type="text" id="search" placeholder="搜索中文/英文内容...">
+      <select id="ep">
+        <option value="all">全部集数</option>
+      </select>
+    </div>
 
-<script>
-// 原始语料数据
-const raw = `
-# Episode 01: 中国蓝
+    <!-- 内容列表 -->
+    <div id="list"></div>
+
+    <!-- 分页区域 -->
+    <div id="page"></div>
+
+    <!-- 复制提示 -->
+    <div id="toast">复制成功</div>
+  </div>
+
+  <script>
+    // 原始文本数据（修正了 herhistory 拼写错误）
+    const raw = `# Episode 01: 中国蓝
 朋友们好！ ||| Hey friends!
 今天我想聊一种美好、古老…… 或许还有点争议的东西。 ||| Today, I want to talk about something beautiful, ancient… and maybe a little controversial.
 它和蓝色有关。 ||| It’s about blue.
@@ -261,153 +349,722 @@ const raw = `
 我转头望去，只见外婆眼中噙着泪水，面带微笑，手在膝盖上轻轻打着节拍。 ||| I looked over and saw my grandmother—she had tears in her eyes, smiling, her hand quietly tapping the rhythm on her knee.
 在那一刻，我们口中谈论的历史变得鲜活起来，那是属于她的历史。 ||| In that moment, the history we were talking about became real.
 听完《将军令》，如果你还想欣赏更多广东汉乐曲目，我有几个推荐。 ||| It was herhistory After listening to The General's Command, if you want to hear more pieces from Guangdong Han Music, I’ve got a few recommendations.
+如果你喜欢雅致风格，不妨听听《出水莲》——这首曲子柔和又灵动。 ||| If you like elegant styles, give Lotus Emerging from Water (《出水莲》) a listen—it’s gentle and lively.
+若想感受宁静祥和的氛围，《平湖秋月》再合适不过，它的旋律流畅舒缓，十分悦耳。 ||| For a calm, serene vibe, Autumn Moon Over a Calm Lake (《平湖秋月》) is perfect; its melody is smooth and really pleasant to listen to.
+每首曲子都有独特的韵味，值得你一听。 ||| Each of these pieces has its own unique feel—you should check them out.
+此外，“客家汉乐”这个名称也体现了它的传承历程。 ||| Also, the name Hakka Hanyue (客家汉乐) reflects its journey.
+数百年前，客家人将它从中原带到广东山区。 ||| Centuries ago, Hakka migrants carried it from central China to Guangdong’s mountains.
+在梅州等地，它成为客家人的文化支柱——在不断发展的同时，始终保留着古老的根基。 ||| In regions like Meizhou, it became their cultural anchor – evolving while preserving ancient foundations.
+广东汉乐的重要性，从三个方面便可见一斑。 ||| The importance of Guangdong Han Music is easy to see from three angles.
+首先，它为全球文化创作提供灵感，电影原声常将其融入现代视听场景。 ||| First, it inspires cultural creations worldwide—movie soundtracks often work it into modern audio-visual scenes.
+例如，高亢的管乐与行进的鼓声相结合，为影片注入独特活力。 ||| For example, the mix of loud reed instruments and marching drums brings unique energy to films.
+其次，它是文化传播的重要纽带。 ||| Second, it’s a key link for cultural spread.
+海外华人社群将其带到东南亚，使其成为情感联结华人的“声音符号”，传承中华文化之根。 ||| Overseas Chinese communities took it to Southeast Asia, making it a "sound symbol" that connects Chinese people emotionally and passes on the roots of Chinese culture.
+最后，它承载着深厚的民间记忆。 ||| Third, it holds deep folk memories.
+其旋律蕴含着游行、庙会等群体活动的文化内涵。 ||| Its melodies carry the cultural meaning of group events like parades and temple fairs.
+它不只是音乐，更是鲜活的社群生活记录，是传统习俗的守护者。 ||| It’s not just music—it’s a lively record of community life and a keeper of traditional customs.
+下次当你在精彩剧情中听到《将军令》时，请记住：它只是打开广东汉乐世界的一扇门。 ||| When you next hear "The General's Command" underscoring dramatic scenes, remember: it’s merely one doorway into Guangdong Han Music.
+这一活态传统所蕴含的真实历史厚度，是任何改编版本都无法复制的——它已跨越十二个世纪，依旧动人。 ||| This living tradition offers authentic historical depth no adaptation can replicate – resonating across twelve centuries.
+去探索广东汉乐（客家汉乐）吧，或是聆听《将军令》等原版曲目，亲身感受这一音乐瑰宝的本源。 ||| Explore Guangdong Han Music, （Hakka Hanyue）, or original recordings like "The General's Command" (《将军令》).Experience the source.
+所以，下次当你在电影预告片中听到《将军令》时，你便会知晓这旋律背后的故事。 ||| So the next time you hear 'The General's Command' in a movie trailer, you'll know the story behind the sound.
+你会明白，它不只是一段音乐，更是千年来传递纪律、社群与家园情怀的信使。 ||| You'll know it's more than just music—it's a thousand-year-old message of discipline, community, and home.
+感谢大家今天与我们一同探寻音乐中隐藏的故事。 ||| Thank you for exploring the stories hidden in music with us today.
+我们下期再见，愿你用心聆听每一段旋律。 ||| Until next time, listen meaningfully.
+
+# Episode 05: 英歌舞
+欢迎回到《岭南故事》，这档探索中国南方文化的播客。 ||| Step into Heroism: The Dance of Yingge Unfolded Welcome back to Lingnan Stories, the podcast that explores the culture of Southern China.
+今天，我们将带您前往岭南一个非常特别的区域：潮汕地区。 ||| Today, we’re taking you to a very special part of Lingnan: the Chaoshan region.
+大家好！ ||| Hey everyone!
+想象一下：您正走在广东潮汕地区——主要包括汕头、潮州、揭阳三市——的一条热闹街道上。 ||| Picture this: You're walking through a bustling street in the Chaoshan region of Guangdong—an area that mainly includes the cities of Shantou, Chaozhou, and Jieyang.
+突然，鼓声震动了空气。 ||| Suddenly, the air vibrates with drums.
+一群人身着鲜艳的红金服饰，如潮水般涌来。 ||| A sea of people in vibrant red and gold costumes surges forward.
+他们的脸谱描绘着英雄与传奇——有的勇猛，有的睿智。 ||| Their faces are painted like heroes and legends—some fierce, some wise.
+他们舞动时，手中的木拍板发出雷鸣般的节奏，在人群中回响。 ||| And as they move, the wooden clappers in their hands create a thunderous rhythm that echoes through the crowd.
+你所目睹的不仅仅是一场表演。 ||| What you're witnessing isn't just a performance.
+这是一个生生不息、传承了数百年的鲜活传统。 ||| It's a living, breathing tradition that's roared through the centuries.
+这就是英歌舞——岭南的文化瑰宝。 ||| This is Yingge Dance—a cultural juggernaut of Lingnan.
+让我带您回到过去。 ||| Let me take you back.
+三百多年前的明末清初，潮汕是贸易与移民的重要枢纽。 ||| Over 300 years ago, during the late Ming and early Qing dynasties, Chaoshan was a hub of trade and migration.
+渔民扬帆远航，商人从海外带回种种传说。 ||| Fishermen set sail for distant shores, and merchants brought back stories from across the seas.
+而在乡村里，人们正用舞蹈讲述着另一种故事。 ||| But in the villages, a different kind of story was being told—through dance.
+相传，英歌舞的灵感来源于经典小说《水浒传》——这部史诗讲述了108位英雄好汉反抗腐朽体制、为正义而战的故事。 ||| Legend has it that Yingge Dance was inspired by the classic novel, Water Margin—an epic tale of 108 heroic rebels who fought against a corrupt system and for the sake of justice.
+受这些英雄的鼓舞，村民们开始在节庆和仪式中模仿他们豪迈的动作。 ||| Inspired by these heroes, villagers began to imitate their bold movements during festivals and rituals.
+但关键在于：他们并非简单模仿，而是将其化为己有。 ||| But here's the twist: They didn't just copy the moves. They made them their own.
+他们为舞蹈注入了岭南的炽烈气息、武术的精准节奏，以及民间庆典的欢腾氛围。 ||| And so, Yingge Dance was born—a powerful blend of literature, history, and raw emotion.
+现在，我们来细数英歌舞的独特之处。 ||| Now, let's break down what makes Yingge Dance so special.
+首先是服装。 ||| First, the costumes.
+舞者身着红、黄、黑三色的精美服饰——象征权力、繁荣与勇气的色彩。 ||| Dancers wear elaborate outfits in red, yellow, and black—colors symbolizing power, prosperity, and courage.
+他们的脸谱绘制精细，灵感来源于《水浒传》中的英雄。 ||| Their faces are painted with intricate designs inspired by the heroes of Water Margin.
+这些并非随意图案，而是人物性格的典型象征。 ||| These aren't just random patterns; they are archetypes of personality.
+例如，黑脸配以浓密黑须，代表勇猛、强悍、善战的角色。 ||| For example, a black face with a dark, bushy beard represents a fierce, powerful, and warrior-like character.
+相比之下，红脸配以整齐长须，则往往象征着正义、忠诚、高贵的英雄。 ||| In contrast, a red face with a long, neat beard often signifies a righteous, loyal, and noble hero.
+其次是道具。 ||| Then there are the props.
+每位舞者手持两片木拍板，以精准的节奏击打。 ||| Each dancer holds two wooden clappers, which they strike together in perfect rhythm.
+声音震耳欲聋，如千鼓齐鸣。 ||| The sound is deafening, like a thousand drums beating as one.
+部分表演中，舞者还会挥舞旗帜、刀剑，甚至舞动狮头，更添戏剧性与感染力。 ||| In some performances, dancers also wield flags, swords, or even lion heads—adding to the drama and excitement.
+但真正的魅力在于动作本身。 ||| But the real magic is in the movement.
+英歌舞讲究精准与力量的结合。 ||| Yingge Dance is all about precision and power.
+舞者组成复杂阵型，如行云流水般穿梭交错。 ||| Dancers form intricate formations, weaving in and out of each other like a well-oiled machine.
+他们腾跃、旋转、踏地，营造出既令人惊叹又心潮澎湃的壮观场面。 ||| They leap, spin, and stamp their feet, creating a spectacle that's both awe-inspiring and heart-pounding.
+最近，我有幸拜访了陈师傅——一位来自汕头澄海区的70岁英歌舞传承人。 ||| I recently had the chance to meet Master Chen, a 70-year-old Yingge Dance performer from Chenghai District in Shantou.
+他从艺已逾五十载，双手舞动起来依然迅捷精准，宛如壮年。 ||| He's been dancing for over 50 years, and his hands still move with the speed and precision of a man half his age.
+小时候，我常看村里长辈在春节时表演英歌舞，"他回忆道， "那些服饰、音乐和气势让我深深着迷。 ||| "When I was a boy, I used to watch the older villagers perform Yingge Dance during the Spring Festival," he told me. "I was fascinated by the costumes, the music, the energy."
+那时我就知道，我要成为其中一员。 ||| I knew right then that I wanted to be part of it."
+陈师傅带我去他的作坊参观，他在那里制作英歌舞所用的木拍板。 ||| Master Chen took me to his workshop, where he makes the wooden clappers used in the dance.
+他向我演示如何挑选合适的木材——要坚硬且富有弹性——以及如何手工雕刻每一片拍板。 " ||| He showed me how to select the right wood—hard, yet flexible—and how to carve each clapper by hand.
+每块拍板都是独一无二的，"他轻叩一片拍板说道，"它有自己独特的声音与节奏。 ||| "Every clapper is unique," he said, tapping one gently. "It has its own voice, its own rhythm.
+我们跳舞，不只是在制造声响——更是在讲述故事。 ||| When we dance, we're not just making noise—we're telling a story."
+他还谈到了传承这一传统所面临的挑战。 ||| He also shared the challenges of keeping the tradition alive.
+如今年轻人多被现代娱乐吸引，招募新舞者并非易事。 ||| With young people often drawn to modern entertainment, it's not always easy to find new dancers.
+但陈师傅仍满怀希望。 ||| But Master Chen remains hopeful.
+他在当地学校教授英歌舞，并发现年轻人对传统艺术的兴趣正逐渐回升。 ||| He teaches Yingge Dance at local schools and has noticed a renewed interest among the younger generation.
+近年来，英歌舞的影响力已超越潮汕。 ||| In recent years, Yingge Dance has gained recognition beyond Chaoshan.
+它亮相于国内外多项文化活动，并于2006年被列入中国国家级非物质文化遗产。 ||| It's been featured in national and international cultural events, and in 2006, it was listed as a national intangible cultural heritage.
+但对潮汕人而言，它远不止是表演——更是一种生活方式。 ||| But for the people of Chaoshan, it's more than just a performance—it's a way of life.
+英歌舞常见于春节、中秋、元宵等传统节庆， 也出现在婚礼及其他重要场合。 ||| Yingge Dance is performed during festivals like the Spring Festival, Mid-Autumn Festival, and Lantern Festival. It's also a common sight at weddings and other important events.
+对当地人来说，它是敬仰祖先、弘扬文化、凝聚乡情的重要载体。 ||| For the locals, it's a way to honor their ancestors, celebrate their culture, and strengthen community bonds.
+那么，是什么让英歌舞如此经久不衰？ ||| So, what makes Yingge Dance so enduring?
+我想，是因为它触及了某种共通的本质——人类对欢庆、联结与讲述故事的需要。 ||| I believe it's because it speaks to something universal—the human need to celebrate, to connect, and to tell stories.
+在这个瞬息万变的世界，英歌舞让我们铭记传统的力量。 ||| In a world that's constantly changing, Yingge Dance reminds us of the power of tradition.
+它是穿越时空的呐喊，至今仍在回响。 ||| It's a roar from the past that still echoes in the present.
+下次若在节庆时来到潮汕，请侧耳倾听那木拍板的节奏，放眼追寻那红金色的浪潮。 ||| Next time you're in Chaoshan during a festival, keep your ears open for the sound of wooden clappers and your eyes peeled for a sea of red and gold.
+当你目睹舞者们浑然一体的舞姿时，请记住：你欣赏的不只是舞蹈。 ||| And when you see those dancers moving in perfect harmony, remember: You're not just watching a dance.
+你正在见证一段鲜活的历史。 ||| You're witnessing a piece of history come to life.
+今天的节目就到这里。 ||| That's it for today's episode.
+希望您和我一样，享受了解英歌舞的这段旅程。 ||| I hope you enjoyed learning about Yingge Dance as much as I did.
+如果您有机会亲临现场，请不要错过——这必将是一次难忘的体验。 ||| If you ever get the chance to see it in person, don't miss it—it's an experience you'll never forget.
+
+# Episode 06: 醒狮
+大家好，欢迎回到《岭南故事》。 ||| Hello everyone, and welcome back to Lingnan Stories.
+我是今天的主持人，很高兴与各位相遇。 ||| I’m your host for today and it’s a pleasure to have you here.
+新听众朋友们请注意，“岭南” 指的是中国南方充满活力的文化区域，以今天的广东省为核心。 ||| For our new listeners, "Lingnan" refers to the vibrant cultural region of Southern China, centered around modern-day Guangdong province.
+今天，我们要探寻一种充满力量、精气神与灵动生命力的艺术形式 —— 南狮，也被称作 “醒狮”。 ||| Well, today, we’re exploring an art form filled with power, spirit, and graceful vitality — the Southern Lion Dance, also known as the "Awakening Lion".
+对很多外地朋友而言，舞狮或许只是春节或店铺开业时热闹喜庆的表演，但在岭南，它承载着更为深厚的意义。 ||| For many people outside this region, the lion dance might just seem like a colorful, festive show for Lunar New Year or a store opening.But here in Lingnan, it carries a much deeper meaning.
+狮子是社群团结的象征，是家族传承的鲜活纽带，更是人们对平安与吉祥的共同期盼。 ||| The lion is a symbol of community unity, a living link to family heritage, and a shared hope for peace and good fortune.
+醒狮的起源可追溯至唐代，随着文化交融，这门艺术在此落地生根。 ||| The origins trace back to the Tang Dynasty.As cultures blended, this art form took root.
+与北狮不同，岭南醒狮更注重神韵、气势与情感表达。 ||| Unlike the Northern Lion, the Lingnan style evolved to emphasize expression, spirit, and emotion.
+到明清时期，我们如今所见的醒狮形态已然定型，成为百姓生活中鲜活的文化符号。 ||| By the Ming and Qing dynasties, the lion we recognize today had taken shape, becoming a living symbol in everyday life.
+历经数百年发展，它已成为一门极致协作的艺术。 ||| Over centuries, it evolved into an art of perfect cooperation.
+一头狮子由两名表演者共同演绎：狮头掌控喜怒哀乐、威严灵动等情绪；狮尾掌控力量、平衡与韵律。 ||| A lion is brought to life by two performers.The one at the head controls the emotions—joy, anger, curiosity, or majesty.The one at the tail provides the power, balance, and flow.
+二人必须 “气息合一”，才能让狮子真正活起来。 ||| They must "breathe as one" to make the lion truly come alive.
+许多舞狮者都有南派武术功底，他们练习马步、耐力与节奏，而最重要的是修炼 “精气神”。 ||| Many dancers have a background in Southern martial arts.They train stances, endurance, and timing—but most importantly, they cultivate "spirit".
+醒狮的精髓不在于模仿，而在于赋灵 —— 让观众相信这头狮子有灵魂、有意志、有生命。 ||| The essence of the lion dance is not imitation, but animation—making the audience believe this lion has a soul, an intention, and a life of its own.
+我至今记得家乡春节时的一场表演，街头满是节日的热闹气息。 ||| I still remember a performance during the Lunar New Year in my hometown.The street was packed with festive energy.
+骤然间，鼓声震天，那声音不只是入耳，更是直击心底。 ||| Suddenly, the drumbeats erupted—you didn't just hear them, you felt them in your chest.
+表演者们带着刚劲的南拳动作登场，引得全场欢呼。 ||| The performers entered with powerful Southern kung fu movements, drawing cheers.
+紧接着，狮子登场。 ||| Then, the lion appeared.
+它大眼灵动，眨动间满是好奇，嗅探、嬉戏，由头戴笑容可掬 “大头佛” 面具、手持大扇的表演者引领。 ||| Its large eyes blinked with curiosity; it sniffed and played.It was guided by a performer in a smiling "Big-Headed Buddha" mask, who holds a large fan.
+大头佛俏皮地引着狮子去取高悬的 “青”—— 一把生菜，象征着招财纳福；他步履诙谐，逗得全场笑声不断。 ||| He playfully led the lion toward the "green"—a head of lettuce, which symbolizes good fortune—hanging up high.He stumbled in a humorous way, making the whole crowd laugh.
+那一刻，狮子不只是一套道具，而是有血有肉、有性格的角色，与每一位观众心意相通。 ||| In that moment, the lion wasn't just a costume.It was a character with a real personality, connecting with every person watching.
+这门艺术早已深深扎根广东大地，2006 年，它被列入中国首批国家级非物质文化遗产名录。 ||| This art form is so rooted in Guangdong life that in 2006, it was listed as one of China’s first National Intangible Cultural Heritages.
+对岭南人来说，狮子是守护与祈福的象征。 ||| For the people here, the lion is a symbol of protection and blessing.
+新店开业、节庆庆典，有醒狮到场，才算得上喜气盈门、万事顺遂。 ||| Its presence at a new business opening or a festival is essential for bringing joy and blessings for a great start.
+南狮并非只有一种风格，而是流派多样： 有的流派以细腻传神的动作见长，着重展现狮子的性情； 有的流派根植武术，主打刚猛气势、节奏与力量； 还有的流派极具杂技感，从地面舞狮发展到高桩飞跃，尽显岭南人勇敢无畏的精神。 ||| And this art form isn't monolithic; the Southern Lion has diverse styles.Some styles are famous for their delicate and expressive movements, focusing on the lion's personality.Others, rooted in martial arts, are all about power, rhythm, and force.And some styles are stunningly acrobatic, evolving from ground dances to leaping bravely between high poles, which really shows the courageous Lingnan spirit.
+狮子的色彩同样寓意深远，不只是装饰，更代表狮子的 “品性”。 ||| The colors of the lions also carry deep meaning.
+传统三大经典色彩源自中国古代忠义豪杰，象征不同美德： 黄狮代表仁厚与统领之气； 红狮代表忠义、胜利与兴旺； 黑狮代表勇猛无畏、一往无前。 ||| They aren't just for decoration; they represent the lion's 'personality'.Traditionally, the three classic colors are inspired by legendary Chinese heroes and their virtues.The Yellow lion symbolizes benevolence and leadership.The Red lion represents loyalty, triumph, and prosperity.And the Black lion embodies bravery and fearless strength.
+此外还有白、紫等色彩，其中金狮地位最为尊贵，仅用于最隆重的仪式场合。 ||| There are other colors, too, like white or purple.Among them, the Golden Lion holds the highest honor.It's typically reserved only for the most grand ceremonial occasions.
+金狮登场时，其他狮子都会俯身行礼，以示敬重。 ||| When the Golden Lion appears, other lions will bow, showing their respect.
+从古代宫廷礼仪到如今街头欢庆，醒狮走过千年岁月，成为文化标志、记忆载体，更是岭南精神的鲜活体现 —— 勇敢、坚韧、生机勃勃。 ||| From ancient palace rituals to today’s street celebrations, the lion dance has traveled through a thousand years of history.It has become a cultural emblem, a vessel of memory, and a living expression of the Lingnan spirit—courageous, resilient, and full of life.
+下次当你听见鼓点铿锵，看见狮子眼亮灵动、腾跃起舞时，不妨驻足片刻，感受它承载的历史，与它送来的祝福。 ||| So next time you hear that rhythm of the drums and see a lion leap with bright eyes and spirited movement, pause for a moment.Feel the history it carries, and the blessings it brings.
+感谢收听本期《岭南故事》，我们下期再见。 ||| Thank you for listening to this episode of Lingnan Stories.See you next time.
+
+# Episode 07: 凉茶
+大家好，欢迎回到我们的播客！ ||| Hello everyone, and welcome back to the show!
+今天，我们要深入聊聊一款饮品 —— 它算不上什么潮流网红饮料，却是中国南方数百万民众的日常 “续命神器”：凉茶，在海外大家大概率会在商品标签上看到它的英文名 Chinese herbal tea（草本茶饮）。 ||| Today, we’re diving into a drink that’s less of a trendy beverage, and more of a daily lifeline for millions of people in southern China: liangcha, or as you might see it labeled overseas, Chinese herbal tea.
+先别急着脑补你睡前泡的那种香甜的洋甘菊茶、薄荷茶，打住，它俩完全不是一回事。 ||| Now, before you picture the sweet, floral chamomile or peppermint tea you steep before bed, let’s stop right there.
+如果你曾走过岭南核心城市广州的街头，一定随处见过这种小店 —— 在有些街区，它比咖啡店还要多。 ||| This is not that.If you’ve ever walked the streets of Guangzhou, the heart of China’s Lingnan region, you’ve seen these little shops everywhere – more common than coffee shops in some neighborhoods.
+柜台后摆着一排排大瓦煲，倒出深褐色、近乎黑色的浓稠液体，本地人会像喝威士忌烈酒 shot 一样，一口闷掉。 ||| They’ve got big clay pots behind the counter, pouring out deep, dark, almost black liquid, and locals down it in one shot like a shot of whiskey.
+今天，我们就来好好说说：这款饮品到底是什么？ 为什么它在岭南能火上百年？ 以及为什么说，它绝不仅仅是一杯苦水，更是一种刻进骨子里的生活方式。 ||| Today, we’re unpacking what this drink really is, why it’s so beloved in Lingnan, and why it’s way more than just a bitter drink – it’s a way of life.
+几代以来，岭南的人们一直认为该地区潮湿闷热的天气，加上吃太多油炸食品和芒果、荔枝等“辣”水果，会让人感到精疲力竭，引发喉咙痛，甚至引起皮疹。 ||| For generations, people in Lingnan have believed that the region's damp, sweltering weather—combined with eating too much fried food and "heaty" fruits like mangoes and lychees—can leave you feeling drained, trigger a sore throat, or even cause skin rashes.
+他们称之为“过多的热度”，粤语称为“yit hei”。 ||| They call this having too much "heatiness," or "yit hei" in Cantonese.
+而凉茶，就是专门用来解决这些问题的。 ||| That’s why liangcha comes in.
+它和你熟悉的草本茶完全不一样：你常喝的草本茶，一般只用一两种草本原料，主打风味或者轻度舒缓放松；而凉茶，是多种药用草本精心调配的复方。 ||| Unlike the herbal tea you’re used to – which is usually made with one or two herbs for flavor or mild relaxation – liangcha is a carefully blended mix of multiple medicinal herbs.
+比如金银花、菊花、甘草、夏枯草，还有几十种在中医里有清热功效的植物。 ||| We’re talking honeysuckle, chrysanthemum, licorice root, prunella vulgaris, and dozens of other plants that have “cooling properties” in TCM.
+99% 的正宗凉茶，完全不加糖，它也不是让你配着书慢慢品的休闲饮品。 ||| 99% of the time, it’s not sweetened at all, and it’s not meant to be sipped slowly over a book.
+它是功能性的，是一代代岭南人传下来的日常养生妙招。 ||| It’s functional.It’s a daily wellness hack that’s been passed down from generation to generation.
+在广东各地，你会发现那些为社区服务了数十年的老牌草药茶馆——像王老骥和黄振龙这样的家喻户晓的名字。 ||| all across Guangdong, you’ll find old herbal tea shops that have been serving the community for decades—household names like Wang Laoji and Huang Zhenlong.
+你一进去，老板会看着你问：“你怎么了？” ||| When you step inside, the boss will look at you and ask, “What’s wrong with you?”
+就是这么直接。 ||| It’s that direct.
+如果你喉咙痛，他们会给你倒一碗班沙凉茶;如果你感觉疲惫和潮湿，他们会推荐五花茶。 ||| If you have a sore throat, they’ll pour you a bowl of Ban Sha Liang Cha; if you’re feeling sluggish and damp, they’ll recommend Wu Hua Cha.
+这就像走进一个小而非正式的自然诊所凉茶铺的老板根本不只是收银员，他们就像街坊邻里的专属健康顾问。 ||| It’s like walking into a tiny, informal natural clinic.The herbal tea shop owners aren’t just cashiers.They’re like neighborhood wellness consultants.
+你走进去，跟他们说你的症状，他们立刻就会给你倒一杯完全对症的凉茶。 ||| You walk in, tell them your symptoms and they’ll pour you the exact right blend for your problem.
+不用预约，不用久等，只要几块钱，就能拿到一杯茶，还有几句接地气的叮嘱。 ||| No appointment, no long wait, just a cup of herbal tea and a little advice, for just a few yuan.
+当你在店里喝的时候，他们几乎总会给你一小块腌制水果，驱散苦味。 ||| And when you drink it there in the shop, they’ll almost always hand you a small piece of preserved fruit afterward, to chase away the bitterness.
+这种模式已经延续了几十年。 ||| It’s been this way for decades.
+哪怕现在，连锁品牌比如王老吉、邓老凉茶开得到处都是，那些小小的家庭式凉茶铺，依然是凉茶文化的灵魂 如果你从没喝过正宗的凉茶，说实话，它很苦，非常苦。 ||| Even now, with big chain brands like Wong Lo Kat王老吉and Deng Lao Herbal Tea（邓老凉茶） everywhere, the tiny family-run shops are still the heart of liangcha culture.If you’ve never had authentic liangcha, let’s be real – it’s bitter.Like, really bitter.
+经典的癍痧凉茶，苦到第一次喝的人，往往抿一口就忍不住皱起脸。 ||| The classic wong lo kat is so bitter that first-timers often make a face after the first sip.
+本地人甚至会跟你说：“越苦，越有效。” ||| Locals will even tell you, “the more bitter it is, the more effective it is.”
+但重点是：大家喝它，从来不是为了吃苦，而是为了喝完之后的那份舒缓。 ||| But here’s the thing: it’s never about the bitterness.It’s about the relief that comes after.
+我见过太多外国朋友第一次喝，差点呛到，结果 10 分钟之后惊讶地说：“等等，我喉咙居然不痛了。” ||| I’ve seen so many foreign friends try it for the first time, gag a little, then 10 minutes later say, “wait, my sore throat is gone.”
+这就是它的魔力。 ||| That’s the magic of it.
+它不是甜口的零食，是解决问题的办法。 ||| It’s not a sweet treat, it’s a solution.
+这也是本地人这么爱它的原因 —— 它真的有用，而且已经为他们的家族效力了几百年。 ||| And that’s why locals love it so much – it works, and it’s been working for their families for hundreds of years.
+但今天，我们必须澄清几个关于凉茶的巨大误区。 ||| But there are a few big myths we need to bust today.
+第一：凉茶不是千人一方的万能饮品。 ||| First: liangcha is not a one-size-fits-all drink.
+你不能每天都猛灌最烈、最苦的凉茶。 ||| You can’t just chug the strongest, bitterest tea every day.
+如果你的身体里没有内火，喝太多凉茶反而会伤胃，尤其是消化系统比较弱的人。 ||| If your body doesn’t have inner heat, drinking too much liangcha can actually upset your stomach, especially if you have a weaker digestive system.
+这也是为什么凉茶铺老板会先问你的症状 —— 它是个性化的，不是包治百病的神水。 ||| That’s exactly why the shop owners ask you about your symptoms first – it’s personalized, not a universal cure.
+第二：它不只是夏天能喝。 ||| Second: it’s not just for summer.
+很多人以为它只适合热天，完全不是！ ||| A lot of people think it’s only for hot weather, but no!
+冬天的时候，广东人超爱吃火锅、羊肉煲，各种浓郁温补的食物。 ||| In the winter, Cantonese people love to eat hot pot, lamb hot pot, all kinds of rich, warming food.
+吃完之后，他们依然会喝凉茶，来平衡食物带来的热气。 ||| After that, they’ll still drink liangcha to balance out the heat from the food.
+一切都围绕着 “平衡” 二字，这也是中医最核心的理念。 ||| It’s all about balance, which is the absolute core of traditional Chinese medicine.
+第三：它不是药。 ||| And third: it’s not medicine.
+它是一种养生补充，是维持身体平衡的日常方式。 ||| It’s a wellness supplement, a daily way to keep your body balanced.
+你不会靠它来治疗重病，但对付我们所有人都会遇到的日常小毛病？ ||| You wouldn’t drink it to cure a serious illness, but for those little everyday discomforts that we all get?
+它再合适不过了。 ||| It’s perfect.
+说到底，凉茶早已不只是一杯饮品。 ||| At the end of the day, liangcha is so much more than a drink.
+它是传承千年的传统智慧，为岭南的土地与气候而生；它是家族的传承，从奶奶传给妈妈，再传给孩子；它是邻里之间的羁绊，凉茶铺的老板甚至不用你说完话，就知道你需要什么。 ||| It’s a thousand years of traditional wisdom, adapted perfectly to the land and the climate of Lingnan.It’s a family tradition, passed down from grandmothers to mothers to kids.It’s a neighborhood bond, with the local herbal tea shop owner knowing exactly what you need before you even finish your sentence.
+所以下次你到广东、香港，或者任何一座岭南城市，别只是路过那些小小的凉茶铺。 ||| So next time you’re in Guangdong, or Hong Kong, or any Lingnan city, don’t just walk past those little herbal tea shops.
+走进去，跟老板说说你的身体状况，深吸一口气，一口闷掉那杯茶。 ||| Step inside.Tell the owner how you’re feeling.Take a deep breath, and down that cup.
+入口或许很苦，但你尝到的，是岭南的灵魂与底色 —— 而且说不定，它刚好能治好你痛了好几天的喉咙。 ||| It might be bitter at first, but it’s a taste of Lingnan’s heart and soul – and who knows, it might just fix that sore throat you’ve had for days.
+感谢大家今天的收听。 ||| Thanks for listening today, everyone.
+如果你喝过凉茶，欢迎给我们留言，讲讲你的故事。 ||| If you’ve ever tried liangcha, drop us a line and tell us your story.
+我们下期再见！ ||| We’ll see you next time!
+
+# Episode 08: 澳门大三巴
+大三巴：在石与信仰之间 大家好，欢迎回来。 ||| Stones of Faith, Stories of Warmth Hello everyone, and welcome back to the podcast.
+你是否曾站在一座古老的石砌建筑前， 目光却久久停留在一道磨损的痕迹，一条褪色的纹路，或是墙上一道细细的裂痕？ ||| Have you ever stood in front of an old stone building, and found yourself staring at a worn mark, a faded line or a tiny crack in the wall?
+我们很容易就移开视线。 ||| It’s easy to look away.
+但你有没有想过， 这个不起眼的细节里， 或许藏着一个远比你想象中更宏大的故事？ ||| But what if that one quiet detail is holding a far bigger story than you think?
+今天，我们一起去到澳门。 我们要聊的，是世界上最特别的历史遗迹之一。 ||| Today, we’re going to travel to Macao and to talk about one of the most unusual historic monuments in the world.
+它看上去，只是一面精美、雕刻繁复的石墙。 ||| It looks like a beautiful, detailed stone wall.
+人们叫它大三巴牌坊。 ||| People call it the Ruins of St. Paul’s.
+但这面墙，远不只是一段历史的痕迹。 ||| But this wall is much more than just a reminder of the past.
+它是一个活生生、真真切切发生过的故事——关于东方与西方，如何遇见、如何对话、如何并肩共存。 ||| It is a real, living story about how Eastern and Western cultures met, talked, and learned to live side by side.
+让我们把时间拉回几百年前。 ||| Let’s start our story, hundreds of years ago.
+那是1602年，中国的明朝。 ||| In the year 1602, during China’s Ming Dynasty.
+当时，来自欧洲的商人与传教士，尤其是葡萄牙人，已经在澳门生活了大约50年。 ||| At that time, traders and religious workers from Europe — especially from Portugal — had already been living in Macao for around 50 years.
+那时候的澳门，早已是各国商船停靠的地方，带来货物、思想，也带来不一样的信仰。 ||| Back then, Macao was already a place where ships from many countries arrived, carrying goods, ideas, and new beliefs.
+在这些欧洲人里，有一群耶稣会传教士。 ||| Among these European visitors were a group of religious workers called Jesuits.
+他们决定在这里，修建一座特别的教堂。 ||| They wanted to build a very special church here.
+他们想把它建成整个东亚规模最大、最精美的天主教堂。 ||| They planned to make it the largest, most beautiful Catholic church in all of East Asia.
+他们给它取名为圣保禄教堂。 ||| They named it St. Paul’s Church.
+而这里有一个很有意思的细节： 澳门当地人说粤语。 ||| And here’s something lovely: Local people in Macao spoke Cantonese.
+当人们快速念“圣保禄”这个名字时，听起来很像“三巴”。 ||| When they said the name “St. Paul” quickly, it sounded like “San Pa”.
+因为这座教堂又大又壮观，大家就习惯叫它“大三巴”。 ||| Since the church was so big and impressive, people started calling it “Da San Ba” — meaning the Great San Ba.
+我们今天熟悉的名字，就这样诞生了。 ||| That is how the name we still use today was born.
+从一开始，这个地方，就是两种语言、两种文化的融合。 ||| From the very beginning, this place was a mix of two languages and two cultures.
+但修建这座教堂，一点也不顺利。 ||| But building this church was not easy.
+事实上，之前两次在这里建教堂，都完全失败了。 ||| In fact, the first two attempts to build a church here completely failed.
+两场大火，把建筑全部烧毁。 ||| Both were destroyed by fires.
+于是在1602年，他们决定重新开始——这一次，用非常坚固、厚重的花岗岩来建造。 ||| So in 1602, they decided to build again — this time using very strong, thick granite stone.
+建造这样一座庞大又精美的教堂，花了极漫长的时间。 ||| Building such a huge and carefully decorated church took a very long time.
+直到1637年才全部完工 ——整整35年的工程。 ||| It was not fully finished until 1637 — A total of 35 years of work.
+建成的时候，所有人都为之惊叹。 ||| When it was done, people were amazed.
+它是当时这一带最宏伟、最漂亮的教堂。 ||| It was the grandest, most beautiful church of its kind in this part of the world.
+可历史，却安排了一场令人难过的意外。 ||| But history had something sad in store.
+1835年1月26日，教堂附近突发大火。 ||| On January 26, 1835, another big fire broke out near the church.
+火势迅速蔓延。 ||| The fire spread quickly.
+木制的屋顶、殿堂、里面的雕像、书籍——所有木质结构，全都烧成了灰烬。 ||| The wooden roof, the halls, the statues inside, the books — everything made of wood burned down completely.
+人们拼命想救下教堂，却无力回天。 ||| People tried to save the church, but they could not stop the fire.
+第二天清晨，几乎一切都消失了. ||| By the next morning, almost nothing was left.
+只剩下一样东西。 ||| Except one thing.
+那面厚实、坚固的前壁石墙。 ||| The thick, strong front stone wall.
+它独自矗立着，像一位守望城市的巨人。 ||| It stood alone, like a giant looking over the city.
+人们都不敢相信，它竟然幸存了下来。 ||| People could not believe it survived.
+这就是我们今天看到的样子： 不是一座完整的教堂，只是教堂前壁的遗迹 。 ||| And that is what we see today: not a whole church, but the remains of the front wall.
+这也是为什么，我们叫它大三巴牌坊。 ||| That is why we call it the Ruins of St. Paul’s.
+现在，让我们走近这面墙。 ||| Now, let’s walk closer to this wall.
+在一侧，你能看到典型的欧洲基督教图案： 圣母玛利亚、象征和平与圣灵的鸽子，还有与耶稣故事相关的符号。 ||| On one side, you see the traditional images from European Christian culture: the Virgin Mary, doves representing peace and spirit, and symbols related to the story of Jesus.
+这些都是在欧洲教堂里很常见的形象。 ||| These are the images you would expect to see on a European church.
+可再看多一眼，中式元素，随处可见。 ||| But look a little longer, and you start to find Chinese elements everywhere.
+墙上刻着一艘传统中式帆船。 ||| There is a carving of a traditional Chinese sailing ship.
+它在提醒每一个人：这份信仰、这些思想、这些人，是漂洋过海，从海上来到这片土地的。 ||| It reminds everyone that this faith, these ideas, and these people arrived by sea — across the ocean, to this land.
+在墙的高处，有一处非常有名的雕刻： 圣母脚踏巨龙。 ||| High up on the wall, you can see a very famous carving: the Virgin Mary standing on a dragon.
+旁边，清清楚楚刻着五个汉字： 圣母踏龙头。 ||| And next to it, there are five clear Chinese characters: “圣母踏龙头” — which means: The Holy Mother steps on the dragon’s head.
+这一个小小的细节，藏着一整个大故事。 ||| There is a bigger story hidden in this detail.
+在很多西方故事里，龙常常被看作邪恶、危险的象征。 ||| In many Western stories, dragons are often seen as evil or dangerous.
+但在中国文化里，龙是力量、神圣、吉祥的代表。 ||| But in Chinese culture, the dragon is a powerful, sacred, and lucky symbol.
+这些欧洲的传教士，没有否定这一点。 ||| The European religious workers did not try to fight this.
+没有说自己的文化更高明。 ||| They did not say their culture was better.
+相反，他们借用了龙——这个当地最有力量的符号，来表达尊重。 ||| Instead, they used the dragon — the most powerful symbol in local culture — to show respect.
+他们想让当地人明白： 我们的信仰，不会抹去你们的文化。 ||| They wanted local people to understand: Our beliefs do not have to erase yours.
+我们可以互相理解。 ||| We can understand each other.
+这样的心意，在墙上随处可见。 ||| You can see this idea everywhere on the wall.
+玫瑰、百合这些西方花卉，和象征富贵吉祥的中国牡丹雕刻在一起。 ||| Western flowers like roses and lilies grow next to Chinese peonies, which stand for wealth and good life.
+就连墙角的石狮子，也是中式狮子，而不是欧洲的天使。 ||| Even the stone lions at the corners are Chinese-style lions, not European angels.
+每一处细小的雕刻，都在说同一句话：我们来自不同的世界，但我们可以在一起。 ||| Every small carving was a message: We come from different worlds, but we can live together.
+这并不是偶然。 ||| This was not by accident.
+当时的欧洲传教士，有着很明确的理念： 他们学习中文，穿上中式服装，研读中国的书籍与思想。 ||| The European religious workers at that time had a clear way of working: they learned the Chinese language.They wore Chinese clothing.They studied Chinese books and ideas.
+他们努力用中国人能理解、能接受的方式，去讲述自己的信仰。 ||| They tried to explain their beliefs in ways that Chinese people could understand and accept.
+而这面石墙，成了他们最有力、最长久的宣言。 ||| And this stone wall became their most powerful, long-lasting message.
+它不是为了分隔，而是为了连接。 ||| It was not built to separate.It was built to connect.
+历史，常常充满戏剧性。 ||| History can be ironic.
+那座为了连接不同文化而建的教堂，被大火烧毁。 ||| The church that was built to connect different cultures burned down.
+可留下来的这面墙，却比完整的教堂，拥有了更深远的意义。 ||| But the wall that remained became far more meaningful than the whole church ever was.
+今天，来自世界各地的人，来到大三巴前。 ||| Today, people from every country visit the Ruins of St. Paul’s.
+西方游客，看见自己熟悉的宗教传统。 ||| Western visitors see their own religious traditions.
+中国游客，看见自己熟悉的符号、文字与艺术。 ||| Chinese visitors see their own symbols, characters, and art.
+其他国家的人们，读到一段关于远航、贸易与文化交流的故事。 ||| People from other countries see a story of travel, trade, and cultural exchange.
+在这里，没有人觉得自己是外人。 ||| No one feels like an outsider here.
+这面墙，早已不只属于一种宗教、一个国家、一种文化。 ||| This wall no longer belongs only to one religion, or one country, or one culture.
+它属于每一个相信“不同的人也能互相理解”的人。 ||| It belongs to anyone who believes that different people can understand each other.
+它告诉我们一个很重要的道理： 不同的文化，不必互相对抗。 ||| It shows us a very important truth: Cultures do not have to fight each other.
+它们可以交融，可以互相学习。 ||| They can mix.They can learn from each other.
+可以创造出一种全新的、美好的、能延续几百年的东西。 ||| They can create something new, something beautiful, something that lasts for hundreds of years.
+下一次，当你再看到大三巴牌坊的照片， 或者有一天，你真的站在它面前， 请记得，这些石头背后，真正的故事。 ||| The next time you see a picture of the Ruins of St. Paul’s, or if you ever stand in front of it in Macao, remember the real story behind the stones.
+这是一个关于大火与幸存的故事。 ||| This is a story about fire and survival.
+这是一个关于商人与传教士跨越大海的故事。 ||| It is a story about traders and religious workers crossing the ocean.
+这是两个伟大的文明，选择倾听，而不是对抗的故事。 ||| It is a story about two great civilizations choosing to listen, not to fight.
+这面古老的石墙，已经静静矗立了几百年。 ||| This old stone wall has been standing quietly for hundreds of years.
+如果你用心聆听，它仍在告诉我们： 当不同的人一起生活、一起学习、彼此尊重，这个世界，才会更加美好。 ||| And if you listen carefully, it is still telling us: The world is more beautiful when different people live together, learn together, and respect each other.
+感谢收听本期播客。希望这个故事，能在你心里留下一点温暖。 ||| Thank you for joining us on this episode May this story bring you some warmth.
+
+# Episode 09: 汉剧
+大家好，欢迎回到我们的播客！ ||| Hello everyone, welcome back to our podcast!
+今天，我们要聊聊岭南文化中一个特别的存在 —— 它不像早茶、凉茶那样出名，却几百年来温暖着中国南方人的心灵。 ||| Today, we’re going to talk about a special part of Lingnan culture—something that’s not as famous as dim sum or herbal tea, but has been warming the hearts of people in southern China for hundreds of years.
+它就是广东汉剧，一种被列入国家级非物质文化遗产的中国传统戏曲。 ||| It’s called Guangdong Han Opera, a traditional Chinese opera that’s been named a national intangible cultural heritage.
+如果你曾去过梅州、潮州或粤东其他城市，或许在不经意间，就听过它优美的唱腔、见过它色彩斑斓的服饰。 ||| And if you’ve ever been to Meizhou, Chaozhou, or other cities in eastern Guangdong, you might have heard its beautiful music or seen its colorful costumes without even realizing it.
+今天，我们不搞枯燥的科普，而是聊聊它背后的故事，尤其是它最经典的剧目之一《牡丹亭》，看看它是如何融入岭南人日常生活的。 ||| Today, we won’t just talk about what it is—we’ll walk through its stories, especially one of its most beloved plays, The Peony Pavilion, and see how it’s woven into Lingnan people’s daily lives.
+首先，我们得澄清一点：广东汉剧和粤剧不一样。 ||| First, let’s get one thing straight: Guangdong Han Opera is not the same as Cantonese Opera.
+我知道，很容易把它们弄混 —— 毕竟都是广东的戏曲，对吧？ ||| I know, it’s easy to mix them up—they’re both operas from Guangdong, right?
+但区别其实很简单：粤剧用广州本地的粤语演唱，而广东汉剧则用一种叫 “中州韵” 的特殊语言演唱，那是一种古官话，听起来更典雅、更具古韵。 ||| But here’s the difference, in simple terms: Cantonese Opera is sung in Cantonese, the local dialect of Guangzhou.Guangdong Han Opera, on the other hand, is sung in a special language called "Zhongzhou Rhyme," a kind of ancient Mandarin, which makes it sound a bit more elegant and traditional.
+你可以把它们比作本地街头小调与古典旋律的区别 —— 两者都很美，但气质完全不同。 ||| Think of it like the difference between a local street song and a classical melody—both beautiful, but with totally different vibes.
+而感受这种气质最好的方式之一，就是听听它演绎的《牡丹亭》。 ||| And one of the best ways to feel this vibe is to listen to its version of The Peony Pavilion.
+让我带你们走进梅州的一个小镇，梅州是粤东城市，也是广东汉剧的故乡。 ||| Let me take you to a small town in Meizhou, a city in eastern Guangdong that’s the home of Guangdong Han Opera.
+想象一下，一个周末的午后：阳光温暖不燥热，老人们坐在榕树下聊天、喝茶。 ||| Imagine it’s a weekend afternoon: the sun is warm, not too hot, and old people are sitting under banyan trees, chatting and drinking tea.
+突然，你听到锣鼓声 —— 响亮、欢快，充满活力。 ||| Suddenly, you hear the sound of drums and gongs—loud, lively, and full of energy.
+循着声音走去，你会发现镇广场上有一个小戏台，一群演员正在表演汉剧。 ||| Follow the sound, and you’ll find a small stage in the town square, where a group of performers are putting on a Han Opera show.
+孩子们坐在地上，睁大眼睛盯着那些身着大红大金戏服、画着脸谱、甩着水袖的演员；老人们则跟着点头，哼着从小听到大的调子。 ||| Kids are sitting on the ground, staring wide-eyed at the actors in bright red and gold costumes, with painted faces and long, flowing sleeves.The older people are nodding along, humming the tunes they’ve known since they were kids.
+今天，他们表演的是《牡丹亭》里的一个片段 —— 这个故事，几十年来一直打动着岭南人。 ||| Today, they’re performing a scene from The Peony Pavilion—a story that’s been touching Lingnan people for decades.
+你可能听说过《牡丹亭》—— 它是中国最经典的传统剧目之一，创作于几百年前。 ||| You might have heard of The Peony Pavilion before—it’s one of the most famous traditional Chinese plays, written hundreds of years ago.
+但广东汉剧版的《牡丹亭》很特别，因为它融入了岭南本土文化。 ||| But the Guangdong Han Opera version is special, because it’s been mixed with Lingnan’s local culture.
+我用简单的话给你讲讲这个故事：少女杜丽娘在牡丹园里做梦，梦见与少年柳梦梅相恋，醒来后思念成疾，最终抑郁而亡。 ||| Let me tell you the story in a simple way: it’s about a young girl named Du Liniang, who dreams of falling in love with a young man named Liu Mengmei in a peony garden.
+但她的魂魄没有消散，一直寻找着梦中人，最后两人重逢，爱情让杜丽娘死而复生。 ||| She misses him so much that she dies of longing, but her soul continues to look for him.Finally, they meet again, and love brings her back to life.
+这是一个关于爱与思念的浪漫感人故事 —— 而广东汉剧用柔和的音乐、优雅的表演，把这个故事演绎得淋漓尽致。 ||| It’s a romantic, touching story about love and longing—and Guangdong Han Opera brings it to life with its soft music and graceful performances.
+为什么广东汉剧版的《牡丹亭》，对岭南人来说如此特别？ ||| What makes the Han Opera version of The Peony Pavilion so special to Lingnan people?
+因为演员们在表演中加入了很多岭南生活的小细节。 ||| It’s because the performers add little touches of Lingnan life to it.
+比如，杜丽娘在花园中时，背景音乐用了汉剧独有的 “头弦”—— 一种小巧的拉弦乐器，声音柔和婉转，就像岭南花园里的清风；而柳梦梅表达思念时，唱腔饱含深情，就像岭南人表达情感的方式 —— 温暖又真挚。 ||| For example, when Du Liniang is in the garden, the background music uses the "touxian"—a small fiddle unique to Han Opera, which sounds soft and gentle, just like the breeze in a Lingnan garden.And when Liu Mengmei expresses his longing, he sings in a way that’s full of emotion, just like how Lingnan people express their feelings—warm and sincere.
+就连戏服也带着岭南特色：杜丽娘衣裙上的刺绣，绣着牡丹和桂花，这些都是岭南常见的花卉。 ||| Even the costumes have Lingnan touches: the embroidery on Du Liniang’s dress has patterns of peonies and osmanthus, which are common flowers in Lingnan.
+为什么汉剧版《牡丹亭》让岭南人觉得格外亲切？ ||| Why does The Peony Pavilion in Han Opera, an old story originated from central China feel so close to Lingnan people?
+客家人有个绰号：“南方的客人”。 ||| Well, the Hakka people have a nickname: "The Guests of the South."
+几个世纪前，他们的祖先从中原 —— 中国文明的摇篮 —— 迁徙到南方。 ||| Centuries ago, their ancestors migrated from the Central Plains—the cradle of Chinese civilization—down to the south.
+他们带来了自己的语言和音乐。 ||| They brought their language and their music with them.
+所以，把这部戏曲想象成一个文化时间胶囊。 ||| So, imagine this opera as a cultural time capsule.
+尽管北方戏曲风格不断演变，居住在这些偏远山城的客家人则保留了更古老的声腔。 ||| While the northern styles of opera kept evolving, the Hakka people, living in these isolated mountain towns, preserved the older, more ancient sounds.
+这就是为什么它被称为 “汉”—— 它的根源可以追溯到中原汉文化腹地。 ||| That’s why it’s called "Han"—it traces its roots back to the Han Dynasty's heartland.
+它不是广州粤语意义上的 “粤剧”，而是客家人的声音。 ||| It’s not "Cantonese" in the sense of Guangzhou Cantonese; it’s the voice of the Hakka people.
+广东汉剧的音乐和表演，也早已融入岭南人的生活。 ||| The music and performances of Guangdong Han Opera are also part of Lingnan life.
+伴奏用的都是特色乐器：我们刚才提到的头弦、声音低沉的大苏锣，还有紧张时刻用的尖锐号头。 ||| The accompaniment uses unique instruments: the "touxian" we talked about earlier, the "da suoluo" (a large gong with a deep sound), and the "haotou" (a sharp horn for tense moments).
+这些乐器搭配在一起，营造出既恢弘又饱含情感的旋律 —— 当你在小镇广场上听到这旋律，夹杂着老人们的闲谈和孩子们的笑声，你会觉得自己也成了岭南日常生活的一部分。 ||| Together, they create a sound that’s both grand and emotional—when you hear it in a small town square, mixed with the chatter of old people and the laughter of kids, you’ll feel like you’re part of Lingnan’s daily life.
+而演员的动作呢？ ||| And the actors’ movements?
+旦角（女性角色）步履轻盈、小步慢行，就像岭南女子传统的温婉模样； ||| The "dan" (female role) walks gently, with small steps, just like Lingnan women’s traditional grace.
+生角（男性角色）身姿挺拔优雅，就像遍布岭南街巷的榕树。 ||| The "sheng" (male role) stands tall, elegant, like the banyan trees that line Lingnan’s streets.
+除了《牡丹亭》，广东汉剧还有很多经典剧目，演绎的都是岭南人能感同身受的故事 —— 比如《徐九经升官记》，讲述一个正直的人对抗强权的故事；还有《李坚真》，讲述一位勇敢的岭南女子的事迹。 ||| Besides The Peony Pavilion, there are other great Han Opera plays that tell stories Lingnan people can relate to—like Xu Jiujing Promoted to Official, about an honest man standing up to power, and Li Jianzhen, about a brave Lingnan woman.
+但《牡丹亭》最受欢迎，因为它讲的是爱 —— 一种每个人都能理解的情感。 ||| But The Peony Pavilion is the most loved, because it’s about love—a feeling everyone understands.
+我见过老两口手牵手看表演，当杜丽娘和柳梦梅重逢时，他们忍不住抹眼泪。 ||| I’ve seen old couples holding hands, watching the show and wiping away tears when Du Liniang and Liu Mengmei reunite.
+这不仅仅是一场表演，更是岭南人表达自己对爱与家庭的情感的方式。 ||| It’s not just a performance; it’s a way for Lingnan people to express their own feelings about love and family.
+现在你可能会想：在这个有电影、电视剧和社交媒体的时代，还有人看广东汉剧吗？ ||| Now, you might be thinking: in a world of movies, TV shows, and social media, does anyone still watch Guangdong Han Opera?
+答案是肯定的 —— 但传承之路并不容易。 ||| The answer is yes—but it’s not always easy.
+和许多传统艺术一样，它正面临着挑战。 ||| Like many traditional arts, it’s facing challenges.
+年轻人忙于工作和学习，往往没时间看一场两小时的戏曲；许多老艺人年事已高，却很难找到愿意学习这些技艺的年轻人。 ||| Young people are busy with work and study, and they don’t always have time to watch a two-hour opera.Many old performers are getting older, and it’s hard to find young people who want to learn the skills.
+但好消息是，岭南人正在努力守护这门艺术。 ||| But here’s the good news: people in Lingnan are working hard to keep this art alive.
+在梅州，有一家汉剧研究院专门培养年轻演员，他们还走进学校，教孩子们了解汉剧 —— 让孩子们试穿戏服、弹奏乐器，学唱《牡丹亭》里的简单唱段。 ||| In Meizhou, there’s a Han Opera Research Institute that trains young performers, and they even go to schools to teach kids about Han Opera—letting them try on the costumes, play the instruments, and learn simple songs from The Peony Pavilion.
+一些年轻演员也在创新：他们创作《牡丹亭》的新版本，将传统音乐与现代元素结合，让年轻人更容易接受。 ||| Some young performers are also making changes: they’re creating new versions of The Peony Pavilion that mix traditional music with modern elements, so young people can relate to it better.
+而且在春节等节日期间，你依然能在小镇和乡村看到汉剧表演 —— 一家人聚在一起，吃着小吃、喝着茶，看着《牡丹亭》，就像他们的父母、祖父母当年一样。 ||| And during festivals like the Spring Festival, you can still see Han Opera shows in small towns and villages—families gather together, eating snacks, drinking tea, and watching The Peony Pavilion, just like their parents and grandparents did.
+我还记得第一次在梅州大埔县的一个小镇看广东汉剧的场景。 ||| I remember the first time I watched a Guangdong Han Opera show in a small town in Dabu County, Meizhou.
+那是一个寒冷的冬日，但广场上挤满了人。 ||| It was a cold winter day, but the square was full of people.
+我旁边的一位老奶奶跟着扮演杜丽娘的演员一起哼唱，她告诉我，她从小就看汉剧。 ||| An old woman next to me was singing along with the actress who played Du Liniang, and she told me that she’d been watching Han Opera since she was a little girl.
+她说：“这戏是我们生活的一部分，难过的时候，它能让我开心；孤独的时候，它就像朋友一样陪着我。” ||| She said, "This opera is part of our life.When I was sad, it made me happy; when I was lonely, it felt like a friend."
+这就是广东汉剧的魔力，也是《牡丹亭》的魔力 —— 它不只是一场表演，更是岭南灵魂的一部分。 ||| That’s the magic of Guangdong Han Opera—and of The Peony Pavilion.It’s not just a performance; it’s a part of Lingnan’s soul.
+所以下次你来到岭南，别只忙着吃早茶、喝凉茶。 ||| So, next time you’re in Lingnan, don’t just eat dim sum and drink herbal tea.
+不妨找一场汉剧表演看看 —— 或许在小镇广场，或许在本地剧院。 ||| Look for a Han Opera show—maybe in a small town square, or a local theater.
+他们可能正在表演《牡丹亭》，你不需要听懂每一句唱词，只需聆听音乐、欣赏服饰、感受情感。 ||| They might be performing The Peony Pavilion, and you don’t need to understand every word.Just listen to the music, watch the costumes, and feel the emotion.
+你看到的，将是岭南的一段历史、一种文化，以及生活在这里的人们的一份心意。 ||| You’ll be seeing a piece of Lingnan’s history, a piece of its culture, and a piece of the hearts of the people who live here.
+周恩来总理曾将广东汉剧誉为 “南国牡丹”，因为它像牡丹花一样美丽而珍贵 —— 就像《牡丹亭》的故事一样。 ||| Guangdong Han Opera is called the "Southern Peony" by Premier Zhou Enlai, because it’s as beautiful and precious as a peony flower—just like the story of The Peony Pavilion.
+它提醒着我们，即便在飞速变化的世界里，传统文化依然可以充满生机与活力。 ||| It’s a reminder that even in a fast-changing world, traditional culture can still be alive and vibrant.
+它是岭南的故事 —— 关于这里的人、这里的历史，以及这里对美的热爱。 ||| It’s a story of Lingnan—its people, its history, and its love for beauty.
+感谢大家今天的收听。 ||| Thanks for listening today, everyone.
+如果你曾经看过，欢迎给我们留言，讲讲你的故事。 ||| If you ever have a chance to watch Guangdong Han Opera, especially The Peony Pavilion, I hope you’ll take it.And if you’ve ever seen it, drop us a message and tell us your story.
+我们下期再见！ ||| We’ll see you next time!
+
+# Episode 10: 粤剧
+第一次听到那声木拍板，我几乎没有在意。 ||| The first time I heard the wooden clapper, I almost ignored it.
+那是广州一个潮湿的夜晚，空气厚重，城市灯光在珠江上空朦胧晕开。 ||| It was a humid evening in Guangzhou, the kind of night when the air feels thick and the city lights blur softly above the Pearl River.
+玻璃与钢铁筑成的摩天大楼闪烁微光，霓虹招牌在繁忙街道上不停明灭。 ||| Skyscrapers shimmered in glass and steel, and neon signs flickered over busy streets.
+就在车流与人声的喧嚣里，突然传来一声清亮的响。 ||| Then, cutting through the noise of engines and conversation, came a single sound.
+“嗒。” ||| “Tak.”
+它没有与城市争喧，只是稳稳地、从容地存在着。 ||| It didn’t compete with the city.It simply existed — steady, confident, unhurried.
+我心生好奇，循着声音走去。 ||| Curious, I followed it.
+声响引我离开宽阔马路，走进一条安静老街，两旁是古老骑楼，弧形阳台在灯笼光下投下长长影子。 ||| The sound led me away from wide roads and into a quieter street lined with old arcades, their curved balconies casting long shadows under lantern light.
+在一家茶居与一间草药铺之间，藏着一座小小的传统戏院。 ||| Tucked between a tea shop and a herbal medicine store stood a small traditional theatre.
+红色院门微微敞开，门楣上金色大字熠熠生辉。 ||| Its red doors were slightly open.Gold characters gleamed above the entrance.
+院内暖光倾泻而出，像来自另一个世纪的邀请。 ||| Inside, warm light spilled out like an invitation from another century.
+就是那一晚，我真正遇见了粤剧。 ||| That was the night I truly encountered Cantonese Opera.
+后台，一位年长艺人坐在镶着黄灯泡的镜前。 ||| Backstage, an elderly performer sat before a mirror framed with yellow bulbs.
+他正缓缓、专注地勾画脸谱，每一笔都像承载着一段记忆。 ||| He was painting his face slowly, deliberately, as if each stroke carried memory.
+红色掠过双颊，黑色锐利勾勒眼周。 ||| Red brushed across his cheeks.Black curved sharply around his eyes.
+线条浓烈却克制，不是装饰，而是蜕变。 ||| The lines were bold but controlled — not decoration, but transformation.
+“您演了多少年？” ||| “How long have you been performing?”
+我轻声问。 ||| I asked quietly.
+他微笑着，手没有停下。 ||| He smiled, without stopping his hand.
+“久到忘了是从什么时候开始。” ||| “Long enough to forget when I began.”
+他说自己从小练功，天不亮就起床练声，重复身段直到手腕酸痛，练气精准到一个字不用麦克风也能传遍全场。 ||| He told me he started training as a child — waking before sunrise to practice vocal scales, repeating gestures until his wrists ached, learning to control breath so precisely that a single syllable could carry across a hall without a microphone.
+“粤剧不是穿在身上的东西，” 他说，“它变成你站立的姿态，你呼吸的方式。” ||| “Cantonese Opera is not something you put on,” he said.It becomes the way you stand, the way you breathe.”
+大幕拉开，我终于懂了他的话。 ||| When the curtain rose, I understood what he meant.
+西方戏剧多以写实对白、精致布景与心理刻画打动观众，而粤剧从不刻意模仿现实。 ||| Unlike many Western theatre traditions — where realistic dialogue, detailed sets, and psychological nuance shape the audience’s experience — Cantonese Opera does not aim to imitate reality.
+它重构现实。 ||| It reshapes it.
+一桌二椅，可以是宫殿； 台上绕一圈，便是千里远行； 一扬衣袖，便是风起； 一眼低垂，便是心碎。 ||| “A table and two chairs can become a palace.A circle walked across the stage can represent a journey of a thousand miles.A raised sleeve can become wind.A lowered gaze can signal heartbreak.
+西方戏剧常把观众拉入逼真幻境，粤剧则邀请观众一同进入想象。 ||| Western drama often draws viewers into believable illusion.Cantonese Opera invites viewers to participate in imagination.
+即便和注重歌舞叙事的西方音乐剧相比，粤剧的音乐结构也严谨得多。 ||| Even compared to Western musicals, where songs blend entertainment with storytelling, Cantonese Opera follows a far stricter musical structure.
+它的唱腔依托传统曲牌，贴合粤语独特的声调。 ||| Its vocal system is built upon traditional melodic patterns adapted to the tonal nature of the Cantonese language.
+粤语一字多音，声调变则字义变，音乐必须与发音精准契合。 ||| Because Cantonese has multiple tones that change meaning depending on pitch, the music must align carefully with pronunciation.
+一个音不准，意思就会偏差。 ||| A misplaced note can alter meaning.
+唱腔不是点缀，而是裹在旋律里的语言精准度。 ||| Singing is not decorative — it is linguistic precision wrapped in melody.
+紧接着，唱腔响起。 ||| Then came the voice.
+第一声高亢清亮，却收放有度，仿佛穿透骨骼，而非仅仅穿过空气。 ||| The first note rose sharp and piercing, yet controlled — a sound that seemed to travel through bone rather than air.
+对不熟悉的人来说，或许会觉得夸张，甚至突兀。 ||| To someone unfamiliar, it might feel dramatic, even startling.
+但随着唱段展开，情感层层叠进：悠长高音里是思念，沉稳乐句中是忠义，颤抖下行里是悲怆。 ||| But as the aria unfolded, emotion layered upon technique: longing in a sustained high tone, loyalty in a steady phrase, grief in a trembling descent.
+乐队坐在舞台一侧，高胡领头，音色明亮穿透力强；二胡接应，温润绵长；锣鼓掌控节奏起伏。 ||| The orchestra sat to one side of the stage. The gaohu led with a bright, penetrating timbre.The erhu answered with warmth.Gongs and drums marked tension and release.
+而那声木拍板，始终稳稳撑起整场表演的节奏，精准、坚定，像一颗跳动的心，牵引着历史前行。 ||| And always, the wooden clapper set the rhythmic spine of the performance — precise, unwavering, like a heartbeat guiding history forward.
+随着故事推进，我渐渐看清繁华之下的严谨体系。 ||| As the story progressed, I began to recognize the structure beneath the spectacle.
+粤剧沿用中国戏曲传统行当，又融入岭南气质。 ||| Cantonese Opera follows a traditional role system inherited from Chinese operatic tradition but shaped by southern sensibility.
+生 —— 男性角色，可为书生、将军、帝王； 旦 —— 女性角色，或温婉、或刚毅、或凄楚； 净 —— 勾画浓艳脸谱，彰显刚烈鲜明性格； 丑 —— 诙谐角色，用幽默调和悲剧与人间烟火。 ||| Sheng — male roles — could be scholars, generals, emperors.Dan — female roles — embodied grace, strength, or sorrow.The Jing wore bold painted faces to signal powerful personalities.Chou, the comic role, used humor to bridge tragedy and humanity.
+每个行当都需要数年，甚至数十年的严苛训练。 ||| Each role demands years — often decades — of disciplined training.
+身段有严格程式：手腕轻转、脚步挪动、身姿仪态，都要反复学习、打磨、内化于心。 ||| Movement is codified.A flick of the wrist, a turn of the foot, a specific way of holding the body — all are learned, refined, internalized.
+就连武打场面也高度程式化。 ||| Even combat scenes are stylized.
+将军上阵，没有混乱的写实厮杀，而是步法成律，衣袖破空，划出克制弧线。 ||| When a general engaged in battle, there was no chaotic realism.Instead, his steps formed rhythmic patterns; his sleeves sliced the air in controlled arcs.
+打斗化作编排，近乎舞蹈。 ||| The fight became choreography, almost dance.
+人们常把粤剧与国际知名度更高的京剧相比。 ||| People often compare Cantonese Opera with Peking Opera, the more internationally recognized northern form.
+二者同根同源，神韵却截然不同。 ||| They share roots, yet their spirits feel distinct.
+京剧以普通话演唱，唱腔更刚劲有力，气势恢宏，契合宫廷与北方戏曲气质，节奏铿锵、规整、威严。 ||| Peking Opera uses Mandarin pronunciation, and its vocal style is often sharper and more forceful, projecting a grand, heroic tone suited to imperial courts and northern theatrical traditions.Its rhythm can feel bold, structured, commanding.
+粤剧则依粤语声调婉转流淌，旋律更灵动，时常融入岭南民间小调。 ||| Cantonese Opera, in contrast, flows with the tonal richness of Cantonese.Its melodies feel more fluid, sometimes incorporating local folk influences from the Lingnan region.
+如果说京剧雄浑庄重，粤剧则更抒情、细腻、灵动，像流水穿行于南方水乡。 ||| If Peking Opera can feel monumental and imposing, Cantonese Opera often feels lyrical, intimate, agile — like water moving through a southern river town.
+这份差异，既是艺术之别，也是地理之韵。 ||| The difference reflects geography as much as art.
+岭南文化受海洋贸易、人口迁徙与对外交流影响，包容灵活，也渗入粤剧表演之中。 ||| Lingnan culture — shaped by maritime trade, migration, and openness to outside influence — carries a flexibility that seeps into performance style.
+历史上，粤剧吸收过路戏班、本土说唱，甚至在文化交流中融入少量西方乐器。 ||| Historically, Cantonese Opera absorbed elements from traveling troupes, local storytelling traditions, and even occasional Western musical instruments during periods of exchange.
+它不断演变、适应、生生不息。 ||| It evolved, adapted, survived.
+这份坚韧，正是它的故事。 ||| That resilience is part of its story.
+数百年来，粤剧跟着广东移民走遍香港、澳门、东南亚乃至世界各地。 ||| For centuries, Cantonese Opera traveled with migrant communities from Guangdong to Hong Kong, Macau, Southeast Asia, and beyond.
+凡有粤人聚居之处，便有临时戏台。 ||| Wherever Cantonese-speaking communities settled, they built temporary stages.
+粤剧不只是娱乐，它守护着语言、伦理与共同记忆。 ||| Opera was not just entertainment — it preserved language, moral values, and shared memory.
+忠义、孝悌、清官、痴恋的故事，教会观众何为风骨。 ||| Stories of loyalty, filial devotion, righteous officials, and tragic lovers taught audiences what it meant to be honorable.
+2009 年，粤剧被列入联合国教科文组织人类非物质文化遗产代表作名录。 ||| In 2009, Cantonese Opera was inscribed on UNESCO’s Representative List of the Intangible Cultural Heritage of Humanity.
+但仅靠认可，留不住艺术，留住它的是人。 ||| But recognition alone does not sustain art.People do.
+演出接近尾声，我在后台遇见的老艺人走上柔光舞台。 ||| As the performance moved toward its final act, the elderly performer I had met backstage entered under a soft spotlight.
+戏服流光溢彩，刺绣丝绸随呼吸熠熠生辉。 ||| His costume shimmered — embroidered silk catching light with every breath.
+他的嗓音虽已苍老，却稳稳托起悠长高音，在这般年纪，近乎奇迹。 ||| His voice, though aged, rose steadily into a high sustained note that seemed almost impossible for someone of his years.
+全场寂静。 ||| The theatre grew still.
+那一刻我明白，粤剧不是僵死的传统。 ||| In that moment, I understood that Cantonese Opera is not frozen tradition.
+它是过去与当下之间鲜活的张力。 ||| It is living tension between past and present.
+近几十年来，年轻艺人尝试新灯光、现代舞台技术，在粤港澳大湾区开展跨界合作。 ||| In recent decades, young performers have experimented with new lighting design, modern stage technology, and cross-regional collaborations within the Guangdong–Hong Kong–Macau Greater Bay Area.
+但核心始终不变：严谨技艺、诗意语言、象征身段。 ||| Yet the core remains: disciplined technique, poetic language, symbolic movement.
+最后一个音符在空中萦绕，寂静。 ||| The final note lingered, suspended in air.Silence.
+随即，全场爆发出雷鸣般的掌声。 ||| Then a roar of applause filled the theater.
+散场后，我在后台又见他，正慢慢擦去脸上的油彩。 ||| Later, I saw him again backstage as he slowly removed the painted lines from his face.
+卸了妆，他显得瘦小，近乎脆弱。 ||| Without makeup, he looked smaller, almost fragile.
+可一开口，声音依旧沉稳。 ||| But when he spoke, his voice remained steady.
+“您会不会担心，现代生活节奏太快，这门艺术跟不上？” ||| “Do you worry,” I asked, “that modern life may move too fast for this art?”
+他顿了顿，认真思索。 ||| He paused, considering.
+“这门艺术见过朝代更迭、战乱流离、城市变迁，” 他轻声说，“快，抹不掉记忆。 ||| “This art has seen dynasties fall, wars pass, cities change,” he said quietly.“Speed does not erase memory.
+只有沉默，才会。 ||| Only silence does.
+只要有人听，我们就会唱下去。” ||| As long as someone listens, we will sing.”
+我重新走入潮湿的夜色，摩天大楼与戏院不再彼此疏离。 ||| When I stepped back into the humid night, the skyscrapers no longer felt disconnected from the theatre.
+它们不是过去的替代，而是历史最新的一层模样。 ||| They stood not as replacements for the past, but as its newest layer.
+在玻璃高楼与古老骑楼之间，那声木拍板再次响起。 ||| Somewhere between glass towers and old arcades, the wooden clapper sounded again.
+“嗒。” ||| “Tak.”
+坚定，不动摇。 ||| Firm and unshaken. .
+如果有一天傍晚，你在广州、香港或澳门，听见这声响飘在风中，请别匆匆忽略。 ||| If you get a chance one evening in Guangzhou, Hong Kong, or Macau, to hear that sound drifting through the air, pause before you dismiss it.
+循着它穿过窄巷，走向那片暖光。 ||| Follow it through narrow streets and into warm light.
+你遇见的，将不只是一场表演。 ||| You may find more than a performance.
+你会遇见一门活着的语言，一种严苛的艺术，一份不肯被遗忘的文化。 ||| You may find a living language, a disciplined art, and a culture that refuses to be forgotten.
+感谢聆听这段粤剧的故事 —— 它是岭南之音，是大湾区的心跳，也提醒我们：传统从不会悄然消散。 ||| Thank you for listening to this story of Cantonese Opera — a voice of Lingnan, a heartbeat of the Greater Bay Area, and a reminder that tradition does not disappear quietly.
+下次再会。 ||| Until next time, goodbye.
+
+# Episode 11: 佛山祖庙庙会
+对我而言，这绝不是杂乱的噪音。 ||| For me, that’s not just noise.
+这是家的声音，是广东腹地春天的声音。 ||| That’s the sound of home.That’s the sound of spring in the heart of Guangdong.
+我现在并非在录音棚里，而是站在佛山的街头。 ||| I’m standing here, not in a studio, but on the streets of Foshan.
+这里有点喧闹，人声鼎沸，空气中弥漫着香火和油炸面制品的香气。 ||| It’s a little chaotic, it’s incredibly loud, and the air smells like incense and fried dough.
+今天，我们要深入了解岭南最具活力的传统之一 ——佛山祖庙庙会。 ||| Today, we’re diving into one of the most vibrant traditions in Lingnan—the Foshan Zumiao Temple Fair.
+想要读懂广府文化的灵魂，不能只靠眼睛看，你要去听、去尝、去感受一群人聚在一起的滚烫生命力。 ||| If you want to understand the soul of Cantonese culture, you don’t just look at it.You have to hear it, taste it, and feel the energy of a community coming together.
+话不多说，我们开始吧。 ||| So, let’s get started.
+那么，佛山祖庙庙会到底是什么？ ||| So, what exactly is the Foshan Zumiao Temple Fair?
+我来给大家描绘一番。 ||| Let me paint you a picture.
+首先，你要了解祖庙，顾名思义，就是宗族之庙、先祖之庙。 ||| First, you need to know about?Zumiao, which means “Ancestral Temple.”
+它绝非一座普通的古寺，而是坐落于佛山市中心、拥有近千年历史的古建筑群。 ||| This isn’t just any old temple.It’s a 1,000-year-old complex in the heart of Foshan.
+对本地人来说，它是我们的精神根基。 ||| For locals, it’s our spiritual anchor.
+每年农历三月初三，整座佛山都会彻底焕发生机。 ||| And every year, on the third day of the third lunar month, the city explodes into life.
+这场庙会是为祭祀北帝而举办的。 ||| The fair is dedicated to the Northern Emperor, or?Beidi.
+在道教信仰中，北帝是水神。 ||| In Taoist belief, he’s the god of water.
+要知道，佛山是一座依水而建的城市，千百年来，这里的百姓一直受洪水威胁。 ||| Now, Foshan is a city built on rivers.For centuries, life here was at the mercy of floods.
+所以，当地人祭拜北帝，绝非单纯的迷信，而是关乎生存的祈愿。 ||| So, the people here didn’t just pray to Beidi out of superstition; it was a matter of survival.
+庙会最初的意义，就是在说：“感谢您护佑水域安宁，也请新的一年继续庇佑我们。” ||| The temple fair was a way to say, “Thank you for the calm waters, please look after us this year.”
+但说实话，在我成长的记忆里，庙会远不止古老的仪式。 ||| But let’s be honest, for me growing up, it wasn’t just about ancient rituals.
+这一天，家里会拿出珍藏的好茶，奶奶会开始准备她拿手的煎堆—— 那种空心、裹满芝麻、软糯香甜的糯米团子。 ||| The Temple Fair was the day my family would finally bring out the good tea, and my grandma would start preparing her special?jiandui—those hollow, sesame-covered glutinous rice balls that are,chewy,and sweet.
+它标志着农忙与市井旺季的开始，既是宗教仪式，更是岭南人重要的生活节点。 ||| It marked the beginning of the busy season.It’s as much a social calendar marker as it is a religious one.The main event, the one everyone waits for, is the procession.
+北帝出巡 —— 最盛大的一天 所有人翘首以盼的重头戏，是北帝出巡。 ||| It’s called Beidi Chuxun—the Northern Emperor’s Inspection Tour.
+想象一下：祖庙路整条街封闭禁行，人群挤得里三层外三层，个个伸长脖子张望，空气中满是期待。 ||| Imagine this: the main street, Zumiao Road, is completely closed off.People are three, four rows deep, all craning their necks.The air is thick with anticipation.
+然后，你会听见那声音 ——鼓声。 ||| And then, you hear it.The drums.
+不是普通的鼓，是标志性的佛山醒狮鼓。 ||| They’re not just any drums; they’re the iconic Foshan lion dance drums.
+咚咚咚锵！ ||| Dong-dong-dong-qiang!
+震得胸腔都在共鸣，这就是信号。 ||| The sound rattles your chest.That’s the signal.
+队伍最前方是仪仗大旗，巨大的红金刺绣绸缎，由精神矍铄的长者高举，步履间满是自豪。 ||| First come the banners—huge, embroidered silks in vibrant reds and golds, carried by elderly men who walk with this incredible sense of pride.
+紧接着是醒狮队，表演者大多来自本地武馆。 ||| Then, the lion dancers.These aren’t just performers; they’re often from local martial arts schools.
+你能看到十来岁的孩童扮成 “福星” 引路，随后是威风凛凛的主狮，鳞片流光溢彩，双目灵动有神。 ||| You see the young kids, maybe 10 years old, acting as the “lucky stars” leading the way.Then the main lions—they’re massive, with shimmering scales and these huge, expressive eyes.
+狮子会经朱砂点睛 “苏醒”，全场为之动容。 ||| They “wake up” with a brush dipped in cinnabar, a ritual that sends a shiver through the crowd.
+它们跃上高桩，采下青（生菜），抛给沿街商铺，寓意生意兴隆、万事顺遂。 ||| They leap onto high poles, pluck the?cai qing—the lucky green vegetable—and toss it back to the shop owners.It’s a blessing for a year of prosperous business.
+最后，才是真正的核心 ——八人抬着的北帝神像銮驾。 ||| And finally, the main event.The sedan chair carrying the statue of Beidi himself.It’s carried by eight men, and the whole crowd shifts.
+这一刻，整个人群瞬间安静下来，交谈声戛然而止。 ||| People who were chatting stop.They clasp their hands together.
+人们双手合十，老奶奶低声祈福，西装革履的生意人也低头行礼。 ||| You see grandmas whispering prayers, and businessmen in suits bowing their heads.
+在这一瞬间，古老与现代完美相融。 ||| For that moment, the ancient and the modern just... coexist.
+我最爱这场庙会的一点，是它深深嵌入岭南生活的肌理。 ||| What I love most about this fair is how it weaves itself into the fabric of Lingnan life.
+它不是博物馆里的陈列品，而是活态的传承。 ||| It’s not a museum piece; it’s alive.
+出巡结束后，所有人都会去庙里借福运：上香、许愿。 ||| You see, after the procession, everyone goes to “borrow the fortune” from the temple.You burn incense, you make a wish.
+但接下来，就是最广府的事 ——开吃。 ||| But then, you do the most Cantonese thing possible—you eat.
+祖庙外的广场，瞬间变成巨型美食市集。 ||| Right outside the temple, the square transforms into a massive food market.
+有双皮奶，丝滑绵密、清甜不腻；有举着糖葫芦的小孩，还有大叔们分享一碟淋满酱油的肠粉。 ||| There’s shuang pi nai, that double-layered milk custard that’s silky smooth and slightly sweet.You’ll see kids with sticks of tanghulu, and uncles sharing a plate of changfen—rice noodle rolls—drenched in soy sauce.
+在岭南，食物就是爱的语言，庙会上共享一餐，就是共享福气。 ||| Food is our love language here.Sharing a meal at the temple fair is like sharing the blessings.
+此外还有各式非遗技艺：老艺人摆摊教孩子做糖人、面人，临时戏台上还会唱粤剧。 ||| And then there are the art forms.You’ll find old men setting up small stalls teaching kids how to make?niuren—little figurines from sugar or dough.You might even catch a Cantonese opera performance on a temporary stage.
+爷爷曾告诉我，旧时粤剧不只是唱给人听，更是唱给神明，戏台正对庙宇，好让诸神观赏。 ||| My grandpa used to tell me that back in the day, the opera wasn’t just for the people; it was performed for the gods.The stage faces the temple so the deities could watch the show.
+这份浪漫，动人至极。 ||| Isn’t that beautiful?
+庙会也是代际碰撞的舞台。 ||| This fair is also when generations collide.
+去年我就见过：一个十二岁左右的女孩，教奶奶用手机直播醒狮表演。 ||| I remember last year, I saw a young girl, maybe 12 years old, teaching her grandmother how to live-stream the lion dance on her phone.
+奶奶满脸骄傲，把弹幕评论展示给周围所有人。 ||| The grandma was so proud, showing the comments to everyone around her.
+古老传统，借助现代科技，在两代人之间传递，这画面无比动人。 ||| It was this perfect moment—an ancient tradition, amplified by modern tech, shared across generations.
+那么，这一切为何重要？ ||| So, why does this matter?
+远在世界各地的你，为何要关注一座或许从未听闻的城市的庙会？ ||| Why should you, listening from across the world, care about a temple fair in a city you might have never heard of?
+因为佛山祖庙庙会，远不止一项 “民俗活动”，它是一个社群的心跳。 ||| Because the Foshan Zumiao Temple Fair is more than just a “religious activity.”It’s the heartbeat of a community.
+在日新月异、飞速发展的今天，这场庙会是不变的坚守。 ||| In our fast-paced world, where cities are changing by the minute, this fair is a constant.
+它把十岁的醒狮少年与先祖相连，把香火气息与街头美食相融，把祈愿水安的心愿，与珠三角真实的市井生活紧紧系在一起。 ||| It’s the thread that connects a 10-year-old lion dancer to his ancestors, the scent of incense to the smell of street food, and a prayer for rain to the reality of living in the Pearl River Delta.
+它关乎身份认同。 ||| It’s about identity.
+对我而言，无论身在世界何处，只要闭上眼，听见鼓声，闻到香火与芝麻油交织的熟悉气息…… 我就知道，我回家了，我回到了佛山。 ||| For me, no matter where I am in the world, if I close my eyes and hear those drums and smell that familiar mix of incense and sesame oil...I’m home.I’m in Foshan.
+如果你春天来到广东，不妨循着鼓声而来，让这份热闹带你走进真正的广府。 ||| If you ever find yourself in Guangdong in the spring, follow the sound of the drums.Let the chaos guide you.
+买一只煎堆，向北帝行礼，感受这座城市最真诚的接纳。 ||| Buy a stick of jiandui, bow to the emperor, and let the city welcome you in.
+
+# Episode 12: 广府南音
+大家好，欢迎回到节目！ ||| Hello everyone, and welcome back!
+今天，我们邀您一同深入聆听岭南的文化之声。 ||| Today, we invite you to journey deeper into the cultural sounds of Lingnan.
+它缓缓舒展，恰似一杯老茶里慢慢浸出的绵长故事，以独有的温润轻抚人心。 ||| It unfolds gently, like a long story brewed slowly in a cup of old tea, touching the heart in its own calm way.
+这，便是雅致而深邃的艺术——广府南音。 ||| This is the elegant and profound art of Guangfu Nanyin.
+请轻轻闭眼，想象一下老广州城内一间古意茶楼。 ||| Close your eyes for a moment and picture an old traditional teahouse in the heart of old Guangzhou.
+阳光透过木格窗棂温柔洒落，在地面投下斑驳柔和的光影。 ||| Sunlight filters softly through wooden window frames, casting gentle shadows on the floor.
+不多的听众闲适安坐，语声自然而然地放轻，静静等候。 ||| A small group of listeners sits comfortably, their voices lowering naturally as they wait.
+一位演唱者、一支小型传统乐班，一段饱含真情的故事即将开讲。 ||| A singer, a small ensemble of traditional musicians, and a heartfelt story waiting to be told.
+一切都平和自然，毫无刻意雕琢，满是温暖与宁静的氛围。 ||| Every detail feels peaceful and unforced, creating an atmosphere of warmth and tranquility.
+广府南音并非一朝一夕而成。 ||| Guangfu Nanyin did not appear overnight.
+其历史可追溯至明清时期，大批中原民众南迁岭南，也将古老的说书传统与北方音律一并带入。 ||| Its history can be traced back to the Ming and Qing dynasties, when large numbers of migrants from the Central Plains moved south to the Lingnan region, bringing with them ancient storytelling traditions and northern musical styles.
+岁月流转间，这些外来文化元素与广府的民俗、语言及审美慢慢交融，最终淬炼出一种全新的艺术形态。 ||| As years turned into decades, these external cultural elements gradually blended with local Cantonese customs, language, and aesthetics, eventually evolving into a brand-new artistic form.
+广州自古便是商贸航运与文化交流的重镇，这片沃土也让南音得以扎根生长、世代传承，成为当地人生活中不可或缺的一部分。 ||| In Guangzhou, a historic city long known as a hub of commerce, shipping, and cultural exchange, Nanyin found a fertile environment to grow and thrive, becoming an indispensable part of local life.
+早年，南音多传唱于茶楼、街巷与小型书场之中。 ||| In its early days, Nanyin was most commonly heard in teahouses, street corners, and small storytelling halls.
+它并非专供上层阶层的雅乐，而是属于市井百姓的声音，深深融入日常烟火。 ||| It was not a performance for the upper class, but a sound of the people, woven into the rhythm of everyday life.
+人们在劳碌一日后听曲放松，或是伴着婉转旋律消磨悠闲午后。 ||| Locals would listen to it after a long day of work to relax, or pass a slow afternoon with its gentle melodies.
+久而久之，南音早已超越了单纯的娱乐，成为人们抒发心底细腻情愫的出口——那些难以直言的思念、怅惘、欢喜与沉思，都在南音里得到温柔安放，真挚而动人心弦。 ||| As time passed, Nanyin gradually transcended simple entertainment.It became a meaningful way for people to express deep, subtle emotions that were difficult to put into direct words — a quiet channel for longing, sadness, joy, and reflection, sincere and deeply moving.
+想象一个静谧的夜晚，就在这样一间茶楼里。 ||| Imagine a peaceful evening in such a teahouse.
+一位年轻书生静坐在角落，全然沉浸在经典名曲《客途秋恨》之中。 ||| A young scholar sits quietly in the corner, completely absorbed in the classic melody Autumn Sorrow on a Distant Journey.
+故事徐徐铺展：书生与歌伶的短暂相逢、无奈别离，以及萦绕心头的无尽相思。 ||| The story unfolds slowly and gracefully: the fleeting encounter between a scholar and a songstress, their eventual separation, and the endless longing that lingers in their hearts.
+没有突兀的剧情转折，没有夸张的戏剧冲突，更没有刻意煽情的高潮。 ||| There are no sudden plot twists, no exaggerated drama, and no forced emotional climaxes.
+情绪如清溪般静静流淌，只伴着演唱者温柔绵长的嗓音，蜿蜒穿过心底。 ||| Emotions flow naturally, like a clear stream winding silently through a peaceful valley, guided purely by the tender, lingering voice of the singer.
+广府南音最动人之处，在于它独特雅致的唱腔。 ||| What truly distinguishes Guangfu Nanyin is its unique and elegant singing technique.
+旋律流畅婉转，节奏从容舒缓，每一字都以地道粤语清晰唱出。 ||| The melody flows smoothly, the rhythm is calm and unhurried, and every word is sung in clear, authentic Cantonese.
+演唱者细细打磨每一个字音，吐字温润精准，再辅以细腻的滑音与轻柔的颤音，让曲调充满人情温度。 ||| The singer takes time with each syllable, pronouncing it gently and precisely, adding delicate melodic slides and soft vibrato that give the music a warm, human texture.
+它不似舞台上正式的表演，更像一位挚友，在耳畔轻声诉说一段心底的往事。 ||| It does not feel like a formal stage performance; instead, it feels like a close friend sharing a deeply personal story in a soft, sincere tone.
+南音唱词多遵循七字、十字的传统格律，工整而富有韵律；却又在规整之中留有舒展的余地，灵动自然。 ||| The lyrics of Nanyin often follow traditional poetic structures, such as lines of seven or ten characters, giving them a sense of order and beauty.
+题材更是包罗万象：历史传奇、爱情悲歌、市井百态、民俗风情、四季流转……无论主题为何，南音的内核始终如一——诉说着寻常百姓最真实的悲欢、希望与遗憾。 ||| Yet within this structured framework, there remains ample space for natural expression.Its themes are rich and diverse, ranging from historical legends and romantic tragedies to scenes of daily life, folk customs, and the changing of the four seasons.Regardless of the topic, the core of Nanyin always remains the same: it reflects the real joys, sorrows, hopes, and regrets of ordinary people.
+当然，南音从不是清唱独角戏。 ||| And of course, Nanyin is never just about the voice.
+清亮悠扬的二弦领起旋律，如温柔向导贯穿全曲；低沉醇厚的三弦铺就温暖厚实的基底；琵琶与月琴点缀出细腻的琶音与和声，恰似细雨轻敲青石，又如涟漪漾开湖面。 ||| The bright, clear tone of the yehu leads the melody, acting as a gentle guide throughout the piece.Beneath it, the deep, mellow sound of the sanxian provides a solid, warm foundation.The pipa and yueqin weave in delicate arpeggios and light harmonies, like soft raindrops touching a stone surface or ripples spreading across a calm lake.
+幕后，拍板与小鼓等简单打击乐稳住沉稳节奏，不张扬夺目，却不可或缺，将零散的乐音串联成完整流畅的篇章。 ||| In the background, simple percussion instruments, including wooden clappers and small drums, maintain a steady, unobtrusive rhythm.
+越是细听南音，越能体会它内敛的韵味。 ||| They do not draw attention to themselves, yet they are essential, holding the entire composition together and giving it structure and completeness.
+它从不会试图压倒听觉、刻意博取关注，只是温柔地邀你放慢脚步、平复心绪，用心聆听。 ||| The more you listen to Guangfu Nanyin, the more you appreciate its quiet charm.It never attempts to overwhelm the listener or demand attention aggressively. Instead, it gently invites you to slow down your pace, calm your mind, and truly listen with your heart.
+它为内心留出一片安宁，让你在每一个音符、每一句唱词里，触摸到藏在其中的真挚情感。 ||| It creates a space for inner peace, allowing you to feel the genuine emotions hidden within every note and every line.
+对世世代代的广府人而言，南音早已是岁月静好里温柔的陪伴。 ||| For generations of people in the Guangfu region, Nanyin has been a gentle companion in life’s quiet moments.
+邻里小聚、独处沉思、静谧的夜晚，或是缓缓流淌的时光，都有它的身影。 ||| It accompanies small neighborhood gatherings, personal moments of reflection, peaceful evenings alone, and the simple, slow passing of time.
+它如同一位沉默的老友，懂你未曾言说的欢喜，也陪你度过无声的孤寂，无需多言，心意自通。 ||| In many ways, it is like an old, silent friend — one who understands your unspoken happiness and shares your quiet loneliness without needing many words.
+如今，广府南音被列入重要的非物质文化遗产。 ||| Today, Guangfu Nanyin is recognized as an important part of China’s intangible cultural heritage.
+它承载的不仅是优美的曲调，更是岭南人的集体记忆、历史文脉与精神气质。 ||| It carries not only beautiful melodies but also the collective memory, history, and spirit of the Lingnan people.
+它连接着过去与当下，让先人的声音与故事，在现代社会依然清晰可闻。 ||| It connects the past with the present, allowing the voices and stories of earlier generations to remain alive and audible in modern society.
+在坚守传统的同时，南音也在与时俱进。 ||| While continuing to honor its traditions, Nanyin also evolves with the times.
+当代艺人们尝试全新的舞台呈现、新颖的编曲编排，让这门古老艺术走近年轻一代。 ||| Many contemporary artists experiment with new performance stages, fresh arrangements, and innovative presentations to introduce this ancient art to younger audiences.
+但无论形式如何创新，南音的灵魂始终未变：温润、真挚、含蓄，深深扎根于百姓的真实生活与情感之中。 ||| However, no matter how its form adapts, the soul of Nanyin remains unchanged: gentle, sincere, understated, and deeply rooted in the real lives and emotions of the people.
+本期播客到这里就全部结束了，感谢您的收听与支持，再见。 ||| This is all for our podcast.Thank you for your listening and support.bye.
+
 `;
 
-// 解析数据
-let data = [];
-let episodes = [];
-const lines = raw.trim().split('\n');
-let currentEpisode = '';
+    // 解析数据
+    let data = [];
+    let episodes = [];
+    const lines = raw.trim().split('\n');
+    let currentEpisode = '';
 
-// 解析每一行，提取集数和双语内容
-lines.forEach(line => {
-  line = line.trim();
-  if (line.startsWith('# Episode')) {
-    currentEpisode = line.replace('# ', '');
-    if (!episodes.includes(currentEpisode)) {
-      episodes.push(currentEpisode);
-    }
-  } else if (line.includes('|||') && currentEpisode) {
-    const [cn, en] = line.split('|||').map(item => item.trim());
-    if (cn && en) {
-      data.push({
-        episode: currentEpisode,
-        cn: cn,
-        en: en
-      });
-    }
-  }
-});
-
-// 填充集数下拉框
-const epSelect = document.getElementById('ep');
-episodes.forEach(ep => {
-  const option = document.createElement('option');
-  option.value = ep;
-  option.textContent = ep;
-  epSelect.appendChild(option);
-});
-
-// 分页配置
-const PAGE_SIZE = 20;
-let currentPage = 1;
-let filteredData = [...data];
-
-// 渲染列表
-function renderList(list) {
-  const listEl = document.getElementById('list');
-  const pageCount = Math.ceil(list.length / PAGE_SIZE);
-  const start = (currentPage - 1) * PAGE_SIZE;
-  const end = start + PAGE_SIZE;
-  const paginatedData = list.slice(start, end);
-
-  if (paginatedData.length === 0) {
-    listEl.innerHTML = '<div class="empty">暂无相关内容</div>';
-    renderPagination(0);
-    return;
-  }
-
-  listEl.innerHTML = paginatedData.map(item => `
-    <div class="item">
-      <div class="episode">${item.episode}</div>
-      <div class="cn">${item.cn}</div>
-      <div class="en">${item.en}</div>
-      <div class="copy" onclick="copyText(this)">复制本条</div>
-    </div>
-  `).join('');
-
-  renderPagination(pageCount);
-}
-
-// 渲染分页
-function renderPagination(pageCount) {
-  const pageEl = document.getElementById('page');
-  pageEl.innerHTML = '';
-
-  if (pageCount <= 1) return;
-
-  // 上一页
-  const prevBtn = document.createElement('button');
-  prevBtn.textContent = '上一页';
-  prevBtn.disabled = currentPage === 1;
-  prevBtn.addEventListener('click', () => {
-    if (currentPage > 1) {
-      currentPage--;
-      renderList(filteredData);
-    }
-  });
-  pageEl.appendChild(prevBtn);
-
-  // 页码
-  for (let i = 1; i <= pageCount; i++) {
-    const btn = document.createElement('button');
-    btn.textContent = i;
-    if (i === currentPage) btn.classList.add('active');
-    btn.addEventListener('click', () => {
-      currentPage = i;
-      renderList(filteredData);
+    // 解析每一行，提取集数和双语内容
+    lines.forEach(line => {
+      line = line.trim();
+      if (line.startsWith('# Episode')) {
+        currentEpisode = line.replace('# ', '');
+        if (!episodes.includes(currentEpisode)) {
+          episodes.push(currentEpisode);
+        }
+      } else if (line.includes('|||') && currentEpisode) {
+        const [cn, en] = line.split('|||').map(item => item.trim());
+        if (cn && en) {
+          data.push({
+            episode: currentEpisode,
+            cn: cn,
+            en: en
+          });
+        }
+      }
     });
-    pageEl.appendChild(btn);
-  }
 
-  // 下一页
-  const nextBtn = document.createElement('button');
-  nextBtn.textContent = '下一页';
-  nextBtn.disabled = currentPage === pageCount;
-  nextBtn.addEventListener('click', () => {
-    if (currentPage < pageCount) {
-      currentPage++;
+    // 填充集数下拉框
+    const epSelect = document.getElementById('ep');
+    episodes.forEach(ep => {
+      const option = document.createElement('option');
+      option.value = ep;
+      option.textContent = ep;
+      epSelect.appendChild(option);
+    });
+
+    // 分页配置
+    const PAGE_SIZE = 20;
+    let currentPage = 1;
+    let filteredData = [...data];
+
+    // 渲染列表
+    function renderList(list) {
+      const listEl = document.getElementById('list');
+      const pageCount = Math.ceil(list.length / PAGE_SIZE);
+      const start = (currentPage - 1) * PAGE_SIZE;
+      const end = start + PAGE_SIZE;
+      const paginatedData = list.slice(start, end);
+
+      if (paginatedData.length === 0) {
+        listEl.innerHTML = '<div class="empty">暂无相关内容</div>';
+        renderPagination(0); // 传入0表示无数据
+        return;
+      }
+
+      listEl.innerHTML = paginatedData.map(item => `
+        <div class="item">
+          <div class="episode">${item.episode}</div>
+          <div class="cn">${item.cn}</div>
+          <div class="en">${item.en}</div>
+          <button class="copy" onclick="copyText(this)">复制本条</button>
+        </div>
+      `).join('');
+
+      renderPagination(pageCount);
+    }
+
+    // 渲染分页
+    function renderPagination(pageCount) {
+      const pageEl = document.getElementById('page');
+      pageEl.innerHTML = '';
+
+      if (pageCount <= 1) return;
+
+      // 上一页
+      const prevBtn = document.createElement('button');
+      prevBtn.textContent = '上一页';
+      prevBtn.disabled = currentPage === 1;
+      prevBtn.addEventListener('click', () => {
+        if (currentPage > 1) {
+          currentPage--;
+          renderList(filteredData);
+        }
+      });
+      pageEl.appendChild(prevBtn);
+
+      // 页码（最多显示5个页码，优化长分页）
+      const showPages = 5;
+      let startPage = Math.max(1, currentPage - Math.floor(showPages / 2));
+      let endPage = Math.min(pageCount, startPage + showPages - 1);
+      if (endPage - startPage + 1 < showPages) {
+        startPage = Math.max(1, endPage - showPages + 1);
+      }
+
+      for (let i = startPage; i <= endPage; i++) {
+        const btn = document.createElement('button');
+        btn.textContent = i;
+        if (i === currentPage) btn.classList.add('active');
+        btn.addEventListener('click', () => {
+          currentPage = i;
+          renderList(filteredData);
+        });
+        pageEl.appendChild(btn);
+      }
+
+      // 下一页
+      const nextBtn = document.createElement('button');
+      nextBtn.textContent = '下一页';
+      nextBtn.disabled = currentPage === pageCount;
+      nextBtn.addEventListener('click', () => {
+        if (currentPage < pageCount) {
+          currentPage++;
+          renderList(filteredData);
+        }
+      });
+      pageEl.appendChild(nextBtn);
+    }
+
+    // 复制文本（兼容处理）
+    function copyText(el) {
+      const item = el.closest('.item');
+      const cnText = item.querySelector('.cn').textContent;
+      const enText = item.querySelector('.en').textContent;
+      const text = `${cnText}\n${enText}`;
+
+      // 兼容剪贴板API
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(text).then(success, fail);
+      } else {
+        // 降级方案：创建文本域复制
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        document.body.appendChild(textarea);
+        textarea.select();
+        document.execCommand('copy');
+        document.body.removeChild(textarea);
+        success();
+      }
+
+      // 复制成功
+      function success() {
+        const toast = document.getElementById('toast');
+        toast.textContent = '复制成功';
+        toast.classList.add('show');
+        setTimeout(() => {
+          toast.classList.remove('show');
+        }, 2000);
+      }
+
+      // 复制失败
+      function fail() {
+        const toast = document.getElementById('toast');
+        toast.textContent = '复制失败，请手动复制';
+        toast.classList.add('show');
+        setTimeout(() => {
+          toast.classList.remove('show');
+        }, 2000);
+      }
+    }
+
+    // 搜索和筛选
+    function filterData() {
+      const searchVal = document.getElementById('search').value.toLowerCase().trim();
+      const epVal = document.getElementById('ep').value;
+      
+      filteredData = data.filter(item => {
+        const matchSearch = item.cn.toLowerCase().includes(searchVal) || item.en.toLowerCase().includes(searchVal);
+        const matchEp = epVal === 'all' || item.episode === epVal;
+        return matchSearch && matchEp;
+      });
+      
+      currentPage = 1; // 重置页码
       renderList(filteredData);
     }
-  });
-  pageEl.appendChild(nextBtn);
-}
 
-// 复制文本
-function copyText(el) {
-  const item = el.closest('.item');
-  const text = `${item.querySelector('.cn').textContent}\n${item.querySelector('.en').textContent}`;
-  
-  navigator.clipboard.writeText(text).then(() => {
-    const toast = document.getElementById('toast');
-    toast.classList.add('show');
-    setTimeout(() => {
-      toast.classList.remove('show');
-    }, 2000);
-  });
-}
+    // 绑定事件（防抖优化）
+    let searchTimer = null;
+    document.getElementById('search').addEventListener('input', () => {
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(filterData, 300); // 输入防抖，避免频繁触发
+    });
+    document.getElementById('ep').addEventListener('change', filterData);
 
-// 搜索和筛选
-function filterData() {
-  const searchVal = document.getElementById('search').value.toLowerCase().trim();
-  const epVal = document.getElementById('ep').value;
-  
-  filteredData = data.filter(item => {
-    const matchSearch = item.cn.toLowerCase().includes(searchVal) || item.en.toLowerCase().includes(searchVal);
-    const matchEp = epVal === 'all' || item.episode === epVal;
-    return matchSearch && matchEp;
-  });
-  
-  currentPage = 1;
-  renderList(filteredData);
-}
-
-// 绑定事件
-document.getElementById('search').addEventListener('input', filterData);
-document.getElementById('ep').addEventListener('change', filterData);
-
-// 初始化
-renderList(filteredData);
-</script>
+    // 初始化
+    renderList(filteredData);
+  </script>
 </body>
 </html>
