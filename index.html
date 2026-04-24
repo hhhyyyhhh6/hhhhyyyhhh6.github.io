@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>岭南非遗平行语料库</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:system-ui, sans-serif;}
+body{background:#f7f8fa;padding:20px;color:#333;line-height:1.6;}
+.container{max-width:1200px;margin:0 auto;}
+.header{text-align:center;margin-bottom:30px;}
+.header h1{font-size:26px;color:#1a73e8;margin-bottom:10px;}
+.header p{color:#666;font-size:14px;}
+.search-bar{display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap;}
+.search-bar input,.search-bar select{flex:1;padding:12px 16px;border:1px solid #ddd;border-radius:8px;font-size:15px;min-width:200px;}
+.search-bar input:focus,.search-bar select:focus{outline:none;border-color:#1a73e8;}
+.item{background:white;border-radius:10px;padding:18px 20px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,0.08);}
+.item .episode{font-size:13px;color:#1a73e8;font-weight:600;margin-bottom:6px;}
+.item .cn{font-size:15px;color:#222;margin-bottom:8px;}
+.item .en{font-size:14px;color:#555;margin-bottom:8px;}
+.item .copy{font-size:12px;color:#1a73e8;cursor:pointer;user-select:none;}
+.item .copy:hover{text-decoration:underline;}
+.empty{text-align:center;padding:40px;color:#999;}
+.pagination{display:flex;justify-content:center;gap:8px;margin-top:30px;}
+.pagination button{padding:8px 14px;border:1px solid #ddd;background:white;border-radius:6px;cursor:pointer;}
+.pagination button.active{background:#1a73e8;color:white;border-color:#1a73e8;}
+.copy-toast{position:fixed;top:20px;right:20px;background:#1a73e8;color:white;padding:10px 20px;border-radius:6px;opacity:0;transition:opacity 0.3s;pointer-events:none;}
+.copy-toast.show{opacity:1;}
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <h1>岭南非遗平行语料库</h1>
+    <p>Chinese-English Parallel Corpus of Lingnan Intangible Cultural Heritage</p>
+  </div>
+  <div class="search-bar">
+    <input type="text" id="search" placeholder="搜索中文或英文…">
+    <select id="ep">
+      <option value="all">全部集数</option>
+    </select>
+  </div>
+  <div id="list"></div>
+  <div class="pagination" id="page"></div>
+</div>
+<div class="copy-toast" id="toast">复制成功！</div>
+
+<script>
+// 原始语料数据
+const raw = `
+# Episode 01: 中国蓝
+朋友们好！ ||| Hey friends!
+今天我想聊一种美好、古老…… 或许还有点争议的东西。 ||| Today, I want to talk about something beautiful, ancient… and maybe a little controversial.
+它和蓝色有关。 ||| It’s about blue.
+不是普通的蓝，而是手工织物上那种浓郁深沉的靛蓝。 ||| Not just any blue—that deep, rich indigo you see in handmade fabrics.
+如今，“日本蓝” 在社交平台上到处都是。 ||| These days, “Japan Blue” is all over social media.
+但真相是：早在它走红之前，同样的蓝色就已经在岭南的山谷间流淌，延续了一千多年。 ||| But here’s the thing: Long before it went viral, that same blue was flowing through the valleys of Lingnan.For over a thousand years.
+我至今记得网上看过的一段视频：一位日本设计师演示传统靛蓝染色。 ||| I still remember a video I watched online: A Japanese designer demonstrating traditional indigo dyeing.
+评论区全是赞美，全是惊叹。 ||| The comments?All praise.All awe.
+但我心里，却有点不是滋味。 ||| But deep down, I felt a little conflicted.
+因为高中时，我学过 17 世纪的中国典籍 ——《天工开物》。 ||| Because in high school, I studied a Chinese text from the 1600s—Tiangong Kaiwu, or The Exploitation of the Works of Nature.And in it?
+书里清清楚楚记载着，我们的祖先是如何用靛蓝染布的。 ||| Detailed records of how our ancestors used indigo to dye fabric.
+于是我问自己：所谓的 “日本蓝”，真的只属于日本吗？ ||| So I asked myself: Is this “Japan Blue”… really only Japanese?
+大学那年夏天，我参加了乡村支教项目，深入岭南大山。 ||| That summer, as a university student, I joined a rural outreach program and headed deep into the mountains of Lingnan.
+我想亲眼看看这片蓝。 ||| I wanted to see the blue for myself.
+我去了肇庆的古村三洲。 ||| I visited San Zhou, an ancient village in Zhaoqing.
+在那里，我遇见了一位难忘的人：陈奶奶 —— 传统扎染非遗传承人，我们文化遗产的守护者。 ||| There, I met someone unforgettable: Granny Chen—a master of traditional tie-dyeing, and a guardian of our cultural heritage.
+推开她作坊的木门，一股浓郁的靛蓝香气扑面而来。 ||| When I opened the wooden door to her workshop, a wave of indigo scent rushed out.
+蓝白相间的布料在墙边轻轻摇曳。 ||| Blue and white fabrics swayed gently along the walls.
+陈奶奶站在染缸前，缓缓搅动。 ||| Granny Chen stood over a dye vat, stirring slowly.
+缸里的泡沫，是深邃的蓝，像盛着满天星辰。 ||| The foam?Deep blue, like it held the stars.
+“奶奶，” 我问，“网上有人说扎染是日本传统工艺，还叫它日本蓝。 ||| “Granny,” I asked, “I saw people online saying tie-dyeing is a traditional Japanese craft… and they call it Japan Blue.
+这是真的吗？” ||| Is that true?”
+她丝毫没有惊讶，只是翻开一本泛黄的老旧族谱。 ||| She didn’t even flinch.Just flipped open an old, yellowed family genealogy.
+“傻孩子，” 她说，“这门手艺比日本的历史还久远。 ||| “Silly child,” she said, “this craft is older than Japanese history.
+唐朝我们就已经向外输出了！ ||| We were exporting it in the Tang dynasty!
+根就在这里，怎么会是别人的？” ||| Our roots are here.How could it belong to someone else?”
+她告诉我，扎染 —— 我们叫绞缬 —— 始于秦汉，已有两千多年历史。 ||| She told me tie-dyeing—what we call Jiao Xie—dates back to the Qin and Han dynasties.Over 2,000 years of history.
+它通过折、扎、染，做出独一无二的纹样，被称作 “不用画笔的艺术”。 ||| It uses folding, binding, and dyeing to create one-of-a-kind patterns.People call it: “art without a brush.”
+当年在唐朝，只有皇室才能穿。 ||| Back in the day, only royalty in the Tang dynasty could wear it.
+后来才走入寻常百姓家。 ||| Later, it became part of everyday life.
+第二天清晨，我们踏着晨雾上山采蓝草。 ||| The next morning, we climbed a mountain through morning mist to gather indigo plants.
+奶奶教我挑叶脉最清晰的叶子。 ||| Granny showed me how to pick the leaves with the clearest veins.
+“这些叶子，藏着染料的魂，” 她说，“叶和茎都要用，颜色才能活起来。” ||| “These leaves hold the spirit of the dye,” she said.We need both leaves and stems to make the color come alive.”
+下山路上，她哼着粤语民谣。 ||| On the way back, she hummed a Cantonese folk tune.
+那一刻我才真正懂了那句古话：青出于蓝而胜于蓝。 ||| That’s when I finally understood what the proverb Qing chu yu lan sheng yu lan really meant: “The blue comes from indigo, but is bluer than indigo itself.”
+它不只是一句谚语，而是活着的智慧。 ||| It wasn’t just a saying.It was living wisdom.
+回到作坊，奶奶开始演示。 ||| Back at the workshop, Granny began her demonstration.
+她说：“岭南扎染，三分染，七分扎。” ||| She said, “In Lingnan tie-dyeing, it’s three parts dye, seven parts tying.”
+工序缓慢、细腻，与自然紧紧相连。 ||| The process is slow, delicate, and deeply connected with nature.
+扎法有很多种： 折叠出对称纹 卷绕出螺旋纹 用木板夹出几何纹 奶奶手法利落，用棉线在白布上缠绕。 ||| There are many ways to tie: Fold for symmetry Roll for spirals Clamp with wooden boards for geometric designs Granny moved quickly, wrapping cotton thread around white fabric.
+很快，一只蝴蝶的形状显现出来。 ||| Soon, a butterfly shape emerged.
+“扎的力度要刚刚好，” 她说，“就像做人，不松不紧。” ||| “Tying needs the perfect tension,” she said.“Just like living.Not too loose, not too tight.”
+我也试着做。 ||| “ I tried it too.
+当她笑着说 “你做对了” 时，我心里满是欢喜。 ||| And when she smiled and said, “You did it right!”—my heart soared.
+接着是染色。 ||| Then came the dyeing.
+奶奶打开一口巨大的染缸，已经有三十多年历史。 ||| Granny opened a giant vat, over thirty years old.
+“这缸比我孙子年纪还大呢。” ||| “This vat has lived longer than my grandson,”
+她笑着说。 ||| she chuckled.
+我们把布浸下去，再提起来。 ||| We dipped the cloth in, pulled it out.
+三浸三晾。 ||| Three times in, three times out.
+每浸一次，布就变一次色：从浅绿，变成鲜亮的蓝。 ||| With each dip, the fabric changed: From pale green to vibrant blue.
+像魔法一样。 ||| Magic.
+解开线绳时…… 一只蓝白蝴蝶跃然而出，仿佛下一秒就要飞走。 ||| When I untied the thread… a blue-and-white butterfly sprang to life.It looked like it might fly away.
+“机器做的布千篇一律，” 她轻叹，“但手工染的布，是有灵魂的。” ||| “Machine-made fabric is all the same,” she sighed.“But hand-dyed cloth has soul.”
+漂洗晾干后，奶奶送了我一块靛蓝方巾作纪念。 ||| After rinsing the cloth and hanging it to dry, Granny gave me a square of indigo fabric as a parting gift.
+上面的云纹若隐若现，雅致含蓄。 ||| The cloud pattern shimmered, subtle and elegant.
+如今，岭南扎染已被列入省级非物质文化遗产。 ||| Today, Lingnan tie-dyeing is recognized as a provincial-level intangible cultural heritage.
+肇庆、佛山的文化中心都在守护这门技艺，年轻匠人甚至用 3D 打印制作扎染模具！ ||| Cultural centers in Zhaoqing and Foshan are preserving the tradition, and young artisans are even using 3D printing to design tying molds!
+他们把古老手艺与现代工具结合，留住手工的温度。 ||| They’re blending ancient skill with modern tools, keeping the warmth of handcraft alive.
+另一边，当 “日本蓝” 在网上风靡时，陈奶奶和其他匠人依然守着染缸，手工劳作。 ||| Meanwhile, as Japan Blue trends online, Granny Chen and other masters are still nurturing their dye vats by hand.
+因为他们知道：缸里的不只是靛蓝，更是中国人的造物观 —— 顺应自然，道法自然。 ||| Because they know: What’s in those vats isn’t just indigo.It’s the Chinese view of creation: Let nature lead the way.
+这抹蓝，我们的中国蓝，穿越了千年岁月。 ||| This shade of blue— our Chinese Blue—has crossed centuries.
+时至今日，依然在粤港澳大湾区的晨光里熠熠生辉。 ||| And today, it still shines in the morning light of the Greater Bay Area.
+所以下次再有人发 “日本蓝”，不妨告诉他：“这抹蓝，在中国岭南，已经存在一千多年了。” ||| So next time you see someone post about Japan Blue, why not say: “This blue has been in China, in Lingnan, for over a thousand years.”
+如果你好奇…… 何不自己试试扎染？ ||| And if you’re curious… Why not try tie-dyeing yourself?
+做一块属于你的岭南蓝。 ||| Make your own piece of Lingnan blue.
+分享你的作品，讲出你的故事，晒出你心中的那片岭南蓝。 ||| Share your creation.Tell your story.Post a picture of the Lingnan Blue in your heart.
+
+# Episode 02: 满洲窗
+很高兴你能来。 ||| Hey, so glad you are here.
+今天，我不想讲什么惊天动地的大事，只想分享一样温柔的东西。 ||| Today, I don't want to tell some big, earth-shaking story.Instead, I want to share something gentle.
+一样温润发光、藏在老广州街巷光影里的美好。 ||| Something soft and glowing, hidden in the shadows of old Cantonese neighborhoods.
+它只是…… 一扇窗。 ||| It's just... a window.
+却又不是普通的窗。 ||| But not just any window.
+它能带你回到过去，带回百年的故事、阳光，和一代代人的轻声欢笑。 ||| This one takes you back in time.To a century of stories, sunlight, and soft laughter of generations.
+我们叫它 —— 满洲窗。 ||| We call it the Manchurian Window.
+小时候，我常去广州西关看奶奶。 ||| When I was a kid, I used to visit my grandma in Xiguan
+那是广州最古老的街区之一，满是曲折小巷、传统骑楼，只要用心看，处处都是宝藏。 ||| That's one of the oldest neighborhoods in Guangzhou.It's full of narrow winding alleys, traditional arcade houses, and all kinds of treasures if you know how to look.
+我最喜欢在那些弯弯绕绕的小街上乱跑。 ||| And my favorite thing is to run around those twisty little streets.
+可有时候，我会突然停下脚步。 ||| But sometimes, I'd stop in my tracks.
+为什么？ ||| Why?
+因为我看见了一扇窗。 ||| Because I'd see a window.
+一扇仿佛从内里透出光来的窗。 ||| One that seemed to glow from within.
+它和家里普通的玻璃窗不一样，它像是活的 —— 像一幅用光拼成的马赛克画。 ||| It didn't look like the plain glass windows we had at home.This one looked alive--like a mosaic painting made of light.
+深色的木框散发着岁月与泥土的气息，框里嵌着一片片彩色玻璃：红得像荔枝，黄得像柚皮，蓝得像雨后晴空，绿得像嫩蕉叶。 ||| Dark wooden frames gave off the smell of age and earth.Inside, they held tiny pieces of colored glass-red like lychee, yellow like pomelo rinds, blue like a rain-washed sky, green like tender banana leaves.
+午后阳光一透进来…… 简直像魔法。 ||| And when the sunlight poured through in the afternoon...it was magic.
+彩色光斑在墙壁和地板上跳舞，像有人撒了一盒彩虹糖。 ||| Spots of colored light danced on the walls and floors like someone had spilled a box of rainbow candy.
+那时候我还不知道它的名字，只觉得：哇，真美。 ||| Back then, I didn't know what it was called.I just thought, "Wow... that's beautiful."
+后来我才知道，这就是满洲窗，老广式建筑里真正的瑰宝。 ||| Later I found out: This wonder was a Manchurian Window.A true jewel of old Cantonese architecture.
+老人们告诉我：这些窗子源自北方，清代由满族先民带到岭南。 ||| The elders told me the story: These windows came from the north, and brought to the Lingnan region during the Qing dynasty by the Manchu people.
+最早的时候，它并不是玻璃做的，只是简单的木格，糊上纸用来抵挡北风。 ||| Back then, they weren't made of glass.They were simple lattices, covered with paper to block out northern winds.
+但最奇妙的是，当这些北方来客来到温暖湿润的岭南，它变了。 ||| But here's where it gets fascinating: When these northern guests came south, to our warm and humid Lingnan, they transformed.
+纸糊不见了。 ||| Gone were the paper coverings.
+它融入了本地的审美：对浓艳色彩的喜爱、精致的木雕工艺，还有从海外传入的彩色玻璃。 ||| Instead, they blended with local tastes: the love of rich colors, intricate woodwork, and imported stained glass from overseas.
+就这样，一种全新的东西诞生了 —— 明艳、雅致，独一无二的岭南味道，这就是满洲窗。 ||| And just like that, something new was born—vivid, elegant, and uniquely Lingnan—the Manchurian Window.
+多年后，我走进一些修复好的老宅子，终于近距离看清了它。 ||| Years later, I visited some restored old homes and finally saw them up close.
+真的太惊艳了…… 那些细节！ ||| And wow...The detail!
+窗框用的是红木、黄花梨这类上等硬木，摸上去清凉、坚实，带着沉甸甸的历史感。 ||| The frames were made of beautiful hardwoods like rosewood and huanghuali.Cool to the touch, solid, with a quiet weight of history.
+木雕更是美到窒息：盛放的牡丹、展翅的飞鸟、精致匀称的几何纹样。 ||| And the carvings?Breathtaking.Peonies in bloom.Birds caught mid-flight.Intricate geometric shapes with a perfect balance.
+每一根线条、每一刀雕刻，都是匠人写给时光的情书。 ||| Every line, every cut, was a craftsman's love letter to time.
+而对我来说，满洲窗的灵魂，是玻璃。 ||| But for me, the soul of these windows... was the glass.
+那些小巧鲜亮的玻璃片，被精心切割拼接，像一幅彩色拼图。 ||| Those tiny, vibrant pieces were cut and pieced together like a stained-glass puzzle.
+每一种图案都有寓意：喜鹊登梅代表喜事临门，金鱼吐泡寓意平安富贵，大红牡丹在阳光下熠熠生辉，鲜活得仿佛会动。 ||| Each design held meaning: A magpie on plum blossoms for good news.Goldfish blowing bubbles for peace and wealth.A giant red peony glowing in sunlight--so vivid, it felt alive.
+它不只是好看，还很实用！ ||| And they weren't just pretty.They were smart too!
+通常分为上下两部分 —— 上扇向外推开通风，下扇固定。 ||| Usually split into two parts—the top opened outward to let air in, while the bottom stayed still.
+房间既凉爽明亮，窗子又静静诉说着故事。 ||| So the room stayed cool and bright, while the window kept telling its story.
+光线、空气、实用、艺术，全都融在一框之中。 ||| Light, air, function, and art--all in one frame.
+但最打动我的是：满洲窗不只是木头和玻璃，它是无声的讲述者。 ||| But the thing that truly moved me was the Manchurian Window isn't just a piece of wood and glass.It's a silent storyteller.
+它讲述着文化融合 ||| It tells of cultural fusion:
+：北方样式、广作工艺、西方影响。 ||| Northern designs, Cantonese craftsmanship, and Western influence.
+它讲述着美好祈愿：倒蝙蝠寓意福到，鹿寓意禄，桃寓意寿。 ||| It tells of hopes: An upside-down bat for good fortune.A deer for prosperity.A peach for longevity.
+每一种图案都是祝福，每一片玻璃都藏着对美好生活的向往。 ||| Every pattern holds a blessing.Every pane, a wish for a better life.
+如今，我们身边满是高楼大厦，利落、闪亮、高效。 ||| Now, we're surrounded by skyscrapers—sleek, shiny, efficient.
+可当我走进老骑楼，或是依旧保留古韵的茶楼，看见擦拭一新的满洲窗在光线下发亮…… 我心里就特别安宁。 ||| But when I step into an old arcade house, or a teahouse that still keeps its old charm-- and I see a freshly polished Manchurian Window glowing in the light...I feel peace.
+阳光穿窗而过，彩色影子轻轻舞动，时间仿佛都慢了下来。 ||| The sun streams through, the colored shadows dance, and suddenly, time slows down.
+那些故事，又回来了。 ||| The stories come back.
+最棒的是，这份美没有被锁在博物馆里。 ||| And the best part?This beauty isn't stuck in a museum.
+它重新活在了当下。 ||| It's alive again.
+有时是简化雕刻的屏风，有时是墙上的装饰。 ||| Sometimes it's a room divider with simplified carvings.Sometimes, it's just a wall decorative wall.
+所以下次你走在岭南老城区时，仔细看看那些窗子。 ||| So next time you walk through the old part of town in lingnan region...look closely at the windows.
+如果你看见光影与色彩在跳舞…… 停下来，让它对你诉说。 ||| If you see a dance of color and light... stop.Let it speak to you.
+因为那不只是一扇窗。 ||| Because that isn't just a window.
+那是写在木与玻璃上的诗，是流淌在阳光里的百年故事，是关于家、关于美、关于热爱的共同记忆。 ||| It's poetry written in wood and glass.A hundred years of stories flowing through sunlight.A shared memory of home, of beauty, and of love.
+也许…… 那也是你回家的路。 ||| And maybe... your way home.
+
+# Episode 03: 枫溪通花瓷
+大家好，欢迎回到播客！ ||| Hey everyone, and welcome back to the podcast!
+今天我们暂且放下日常话题，前往一处真正非同凡响的地方。 ||| Today, we're taking a break from our usual topics and heading somewhere truly extraordinary.
+在本期节目中，我们将走进中国粤港澳大湾区的核心地带，来到广东省一座拥有传奇艺术底蕴的城市 —— 潮州。 ||| In this episode, we're journeying to the heart of China's Greater Bay Area, to a city in Guangdong Province with a legendary artistic heritage: Chaozhou.
+我知道你们可能会想：“瓷器？ ||| Now, I know what you might be thinking: "Porcelain?
+听起来有点古板？” ||| Sounds kinda stuffy?"
+但相信我，通花瓷绝对不是这样！ ||| But trust me on this one - Tonghua porcelain is anything but!
+如果你觉得自己了解瓷器，那可要重新认识了。 ||| If you think you know porcelain, think again.
+通花瓷会彻底颠覆你的认知。 ||| Tonghua porcelain will completely change your perspective.
+它就像…… 想象一下：极致精美、细节繁复的艺术品，兼具耐用性的精湛工艺，还有比你曾曾曾祖母的老阁楼还要古老的传统 —— 所有这些完美融合，成就了通花瓷。 ||| It's like... picture this: art that is seriously beautiful and incredibly detailed, craftsmanship that ensures durability, and traditions that are older than your great-great-great-grandma's attic - all brought together in one incredible form.That's Tonghua.
+说真的，它的精巧繁复堪比蕾丝，仿佛从童话世界里走出来一般。 ||| Seriously.Think pottery so crazy intricate it looks like lace.Like something right out of a fairy tale.
+这就是通花瓷的魅力所在。 ||| That's when you get to see the magic of Tonghua.
+通花瓷本质上是两项顶尖技艺的完美结合：枫溪瓷烧制技艺与潮州彩瓷技艺。 ||| Tonghua porcelain is essentially a powerful combination of two highly skilled techniques: Fengxi porcelain firing methods and Chaozhou painted porcelain techniques.
+这些可不是祖母用来做茶杯的普通手艺，绝不是！ ||| These are not just any old techniques used by your grandma for her teacups.No way!
+它们是代代精心传承的活态传统，就像秘传的家传配方，只不过是用来打造绝世艺术品的。 ||| These are living traditions, passed down with great care through generations.They're like a secret family recipe, but for amazing art.
+匠人们一丝不苟地坚守这些技艺，才能创作出真正独一无二的作品。 ||| The artisans preserve these methods meticulously, allowing them to create pieces that are truly special.
+通花瓷地位尊崇，曾被选为国礼 —— 中国赠予各国的外交礼品，代表着中国工艺的最高水准。 ||| It's held in such high esteem that pieces of Tonghua porcelain have been chosen as national gifts - diplomatic presents from China to other nations, representing the absolute pinnacle of Chinese craftsmanship.
+好了，关键问题来了： ||| Alright, so the big question:
+通花瓷和你家里普通的陶器究竟有何不同？ ||| why is Tonghua porcelain so different from the ordinary pottery you might find in your grandma's house?
+秘诀就在于它的镂空工艺。 ||| The secret lies in its openwork design.
+听起来很专业，但简单来说：技艺高超的匠人在烧制前，会在陶土上精心雕刻出繁复的纹样。 ||| Yes, it sounds fancy, but here's the idea: talented artists carefully carve intricate patterns directly into the clay before it is fired.
+这绝非易事。 ||| This is no small feat.
+你能想象几何图案、含苞待放的花卉，甚至人物与动物造型 —— 陶器上的微型雕塑吗？ ||| Imagine geometric shapes, flowers about to bloom, and even figures of people and animals - mini-sculptures right on the pottery.
+这需要何等的耐心？ ||| How much patience does that take?
+当瓷坯在窑中烧制完成，便会呈现出精美绝伦、令人叹为观止的艺术效果。 ||| When the piece is fired in the kiln, the result is a breathtaking work of art with delicate designs that will leave you in awe.
+但更厉害的是：它不仅是艺术，更是工程学。 ||| But here's the kicker: it's not just art - it's also engineering.
+匠人们必须熟知陶土在高温下的变化。 ||| These artists must understand how the clay will react under intense heat.
+约 1300 摄氏度的高温中，陶土会变得柔软可塑。 ||| At around 1300 degrees Celsius, the clay becomes soft and malleable.
+想象一下，在陶土即将融化时稳住造型有多难！ ||| Imagine trying to hold something steady when it starts to melt!
+匠人们必须预判作品在极端条件下的形态变化，这是个高风险的过程 —— 一次计算失误，数周的心血就可能变形或碎裂。 ||| The artisans have to anticipate how the sculpture will behave under such extreme conditions.It's a high-stakes process - one miscalculation, and weeks of work can warp or shatter.
+这是艺术与科学的精妙平衡。 ||| It's a delicate balance between art and science.
+其中的技艺更是堪称卓绝。 ||| And the skills involved are nothing short of extraordinary.
+通花瓷的核心在于手工捏塑花卉与极致精细的雕刻。 ||| The heart of Tonghua porcelain lies in hand-pinching the flowers and insanely detailed carving.
+匠人们花费数小时雕琢每一片花瓣，刻画细微纹路，让瓷上花卉仿佛触手可及、即将绽放。 ||| These artists spend hours shaping each petal, adding tiny details that make the porcelain flowers look as if they're ready to bloom in your hands.
+给大家讲讲它的历史：作为通花瓷根基的枫溪陶瓷，已有千年历史。 ||| Now, a little history for you: Fengxi ceramics, the backbone of Tonghua porcelain, has existed for over a thousand years.
+还有一项闻名遐迩的技艺 —— 堆塑。 ||| And you know what else is famous Raised sculptures.
+枫溪瓷素有 “薄如纸、细如丝，永不凋谢的鲜花” 之美誉。 ||| Fengxi porcelain has been described as "as thin as paper, as fine as silk, an eternally blossoming flower."
+是不是很美？ ||| Isn't that beautiful?
+通花瓷的作品类型丰富多样，有人物雕塑、动物雕塑，甚至大型陶瓷壁画。 ||| So, what kind of works are we talking about?You'll find figure sculptures, animal sculptures, and even large ceramic murals.
+而通花瓷作品则集雕刻、堆塑、镂刻等技艺于一身，打造出世间至美的艺术珍品。 ||| And the Tonghua pieces?They're the ultimate combination of all these techniques - carving, applying, and cutting the clay - to create some of the most breathtaking art ever made.
+我们来简单总结一下：下次看到通花瓷作品时，别只觉得是 “好看的陶器”。 ||| So let's recap!Here's what you need to remember: the next time you see a piece of Tonghua porcelain, don't just think "pretty pottery."
+要想到其中蕴含的精湛技艺、古老传统、精妙工艺，还有浴火成器的匠心。 ||| Think about the incredible skills, the ancient traditions, the clever engineering, and the fire that brings it all to life.
+它是人类智慧、技艺、耐心与热爱的见证。 ||| It's a testament to human ingenuity, skill, patience, and passion.
+正如我之前所说，它曾作为国礼馈赠他国，足见其尊贵地位。 ||| And, as I said before, it has been gifted to other countries, which shows just how prestigious it is.
+好了，今天的节目就到这里！ ||| Okay, that's it for today's episode!
+下期我们将探索中国艺术的另一处精彩瑰宝。 ||| Next time, we'll be exploring another amazing, fascinating slice of Chinese art.
+在此之前，保持好奇，去发现生活中的美好吧！ ||| So until then, stay curious, and go find something beautiful!
+各位再见！ ||| Bye, everyone!
+
+# Episode 04: 广东汉乐
+大家好，欢迎回到我们的播客节目！ ||| Hello everyone, and welcome back to our Podcast!
+今天，我们将一同前往广东梅州的一个村落——在那里，古老旋律与现代叙事交相辉映。我们将探索中国器乐丰富的传统，首先从一首你可能听过无数次的曲子说起。 ||| Today, we're traveling to a village in Meizhou, Guangdong, where ancient melodies meet modern storytelling—exploring the rich traditions of Chinese instrumental music, starting with a tune you’ve probably heard more than you realize.
+你是否留意过电影里那些激昂的音乐片段？ ||| Have you noticed that powerful music moment in films?
+或许是某部历史史诗片中紧张的战斗场景。 ||| Maybe during a tense battle in a historical epic.
+突然间，你会听到急促的鼓声、高亢的管乐声以及激昂的弦乐声。 ||| Suddenly, you hear driving drums, sharp wind instruments, and urgent strings.
+那独特的旋律是什么？ ||| That distinctive sound?
+它往往源自一首经典乐曲——《将军令》。这首曲子在现代媒体中不断被重新演绎。 ||| It's often inspired by a classic piece called "The General's Command" (《将军令》), a melody constantly reshaped for modern media.
+在古代军营，将领需要绝对的权威，士兵则依靠高昂的士气行军作战。《将军令》就如同“声音指挥棒”，旋律的起伏变化精准指示着军事动作：何时列队、何时冲锋、何时肃立。 ||| In ancient military camps , where generals demanded absolute authority and troops marched on the sheer force of morale, this composition functioned as a "sonic baton"—its melodic surges dictating precise maneuvers: when to form ranks, when to charge, when to stand at solemn attention.
+每一次旋律的昂扬与平缓，都蕴含着严明的军纪与强劲的气势。 ||| Every swell and fade encoded both military discipline and raw momentum.
+后来，《将军令》逐渐超越了战场的范畴，融入乡村节庆与祭祀仪式——无论是婚礼、葬礼，还是丰收庆典、祭祖活动。 ||| Gradually, it transcended the battlefield.It seeped into village festivals and sacred rituals—weddings to funerals, harvest celebrations to ancestral worship.
+只要场合需要这种兼具威严与号召力的氛围，《将军令》就会成为核心曲目。 ||| Wherever occasions demanded that potent blend of commanding presence and rallying spirit, “The General’s Command ”took center stage.
+如今，这首旋律无处不在：从京剧舞台到好莱坞电影，甚至在摇滚翻唱中都能听到。 ||| Now, this melody appears everywhere: from Peking opera to Hollywood films, even rock covers.
+它在全球范围内成为“决定性时刻”的象征。 ||| It signals decisive moments globally.
+然而，许多人并不知道，它本是一首流传于全国的传统乐曲，后来被纳入广东汉乐的曲目库。 ||| Yet many don’t know that it is a pan-Chinese traditional melody which later became part of Guangdong Han Music’s repertoire.
+那么，什么是广东汉乐呢？ ||| So what is Guangdong Han Music?
+首先，我们来厘清它的名称：“汉乐”一词直接与汉族相关。汉族是中国人口最多的民族，也是中华文明的根基。 ||| First, let’s clarify its name: The name 'Han Music' links directly to the Han people, who are the largest ethnic group in China and the foundation of Chinese civilization.
+早在唐代，广东汉乐的旋律、音阶与演奏技法就植根于汉族的礼仪音乐与民间音乐，保留了纯粹的汉族音乐美学——既有古琴曲的雅致，又有军乐的庄重内敛。 ||| Back in the Tang Dynasty, its melodies, scales, and techniques were rooted in Han people’s ritual and folk music, preserving pure Han musical aesthetics—like the elegance of Guqin pieces or the restrained majesty of military tunes.
+后来，随着汉族先民南迁，汉乐成为他们身份的象征，维系着他们与故土文化的联系。 ||| Later, when Han migrants moved south, it became a symbol of their identity, tying them to their ancestral culture.
+作为中国最古老的器乐传统之一，广东汉乐的历史可追溯至1000多年前的唐代，堪称“活态的音乐历史”。 ||| Among China’s oldest instrumental traditions, Guangdong Han Music dates back over 1,000 years to the Tang Dynasty.Essentially, it’s living musical history.
+它传入广东，与汉族的一支——客家人密切相关。 ||| Its spread to Guangdong is tied to the Hakka people, a branch of the Han ethnicity.
+数百年前，战乱与灾荒迫使客家人从河南、陕西、山西等中原地区南迁。 ||| Centuries ago, wars and disasters forced Hakka families from the central plains including Henan, Shaanxi, Shanxi to migrate south.
+他们随身携带心爱的乐器——唢呐、二胡与古琴，在艰难的迁徙途中，用音乐鼓舞士气：唢呐洪亮的声音让队伍保持团结，二胡柔和的旋律慰藉思乡之情，鼓声则指引众人穿越险境。 ||| They carried their beloved instruments—the Suona, Erhu, and Guqin—using music to boost morale on the difficult journey.Suona’s loud sound kept the group together, Erhu’s soft melody soothed homesickness, and drums’ beats guided them through danger.
+最终，他们在广东的山区定居，尤其是梅州一带。在这里，他们成立乐社，传承汉乐，并在保留汉乐精髓的同时，融入了当地元素（如椰胡）。 ||| Finally, they settled in Guangdong’s mountains, especially Meizhou, where they built music clubs to pass down Han Music, blending in local touches (like Yehu) while keeping its Han essence.
+以下是塑造广东汉乐独特音色的核心乐器： ||| Key instruments define its sound:
+唢呐：极具穿透力的双簧管乐器（播放乐器声音） ||| Suona (唢呐) - commanding double-reed horn （播放乐器声音）
+二胡：音色酷似人声的二弦拉弦乐器（播放乐器声音） ||| Erhu (二胡) - voice-like two-stringed fiddle （播放乐器声音）
+古琴：蕴含哲思的七弦弹拨乐器（播放乐器声音） ||| Guqin (古琴) - philosophical seven-string zither （播放乐器声音）
+扬琴：音色清脆明亮的击弦乐器（播放乐器声音） ||| Yangqin (扬琴) - shimmering hammered dulcimer （播放乐器声音）
+椰胡（播放乐器声音） 礼仪用锣（播放乐器声音）鼓（播放乐器声音） ||| With Yehu (椰胡),（播放乐器声音） ceremonial gongs, （播放乐器声音） and drums.
+这些乐器共同编织出复杂而精美的音乐篇章。 ||| Together they create intricate musical tapestries.
+去年，我和客家外婆一同前往梅州。外婆的父亲，也就是我的曾外祖父，年少时曾带着唢呐从河南迁徙到梅州，是一名唢呐演奏者。 ||| Last year, I visited Meizhou with my Hakka grandmother—her father, my great-grandfather, was a Suona player who carried his instrument from Henan to Meizhou as a teen.
+在一个小村庄里，我们见到了曾外祖父当年的学生——张老先生。他与当地乐手一同用那把老唢呐演奏了《将军令》。 ||| In a small village, we met his former student, Mr. Zhang, who played "The General's Command" with local musicians using that old Suona.
+老唢呐吹出的声音铿锵有力，却又带着一丝柔和。 ||| The sound from that old Suona was bold, yet it had a softness to it.
+那不仅仅是音乐，更像是迁徙之路的声音，一段关于坚韧的故事。 ||| It wasn't just music; it felt like the sound of migration itself, a story of resilience.
+我转头望去，只见外婆眼中噙着泪水，面带微笑，手在膝盖上轻轻打着节拍。 ||| I looked over and saw my grandmother—she had tears in her eyes, smiling, her hand quietly tapping the rhythm on her knee.
+在那一刻，我们口中谈论的历史变得鲜活起来，那是属于她的历史。 ||| In that moment, the history we were talking about became real.
+听完《将军令》，如果你还想欣赏更多广东汉乐曲目，我有几个推荐。 ||| It was herhistory After listening to The General's Command, if you want to hear more pieces from Guangdong Han Music, I’ve got a few recommendations.
+`;
+
+// 解析数据
+let data = [];
+let episodes = [];
+const lines = raw.trim().split('\n');
+let currentEpisode = '';
+
+// 解析每一行，提取集数和双语内容
+lines.forEach(line => {
+  line = line.trim();
+  if (line.startsWith('# Episode')) {
+    currentEpisode = line.replace('# ', '');
+    if (!episodes.includes(currentEpisode)) {
+      episodes.push(currentEpisode);
+    }
+  } else if (line.includes('|||') && currentEpisode) {
+    const [cn, en] = line.split('|||').map(item => item.trim());
+    if (cn && en) {
+      data.push({
+        episode: currentEpisode,
+        cn: cn,
+        en: en
+      });
+    }
+  }
+});
+
+// 填充集数下拉框
+const epSelect = document.getElementById('ep');
+episodes.forEach(ep => {
+  const option = document.createElement('option');
+  option.value = ep;
+  option.textContent = ep;
+  epSelect.appendChild(option);
+});
+
+// 分页配置
+const PAGE_SIZE = 20;
+let currentPage = 1;
+let filteredData = [...data];
+
+// 渲染列表
+function renderList(list) {
+  const listEl = document.getElementById('list');
+  const pageCount = Math.ceil(list.length / PAGE_SIZE);
+  const start = (currentPage - 1) * PAGE_SIZE;
+  const end = start + PAGE_SIZE;
+  const paginatedData = list.slice(start, end);
+
+  if (paginatedData.length === 0) {
+    listEl.innerHTML = '<div class="empty">暂无相关内容</div>';
+    renderPagination(0);
+    return;
+  }
+
+  listEl.innerHTML = paginatedData.map(item => `
+    <div class="item">
+      <div class="episode">${item.episode}</div>
+      <div class="cn">${item.cn}</div>
+      <div class="en">${item.en}</div>
+      <div class="copy" onclick="copyText(this)">复制本条</div>
+    </div>
+  `).join('');
+
+  renderPagination(pageCount);
+}
+
+// 渲染分页
+function renderPagination(pageCount) {
+  const pageEl = document.getElementById('page');
+  pageEl.innerHTML = '';
+
+  if (pageCount <= 1) return;
+
+  // 上一页
+  const prevBtn = document.createElement('button');
+  prevBtn.textContent = '上一页';
+  prevBtn.disabled = currentPage === 1;
+  prevBtn.addEventListener('click', () => {
+    if (currentPage > 1) {
+      currentPage--;
+      renderList(filteredData);
+    }
+  });
+  pageEl.appendChild(prevBtn);
+
+  // 页码
+  for (let i = 1; i <= pageCount; i++) {
+    const btn = document.createElement('button');
+    btn.textContent = i;
+    if (i === currentPage) btn.classList.add('active');
+    btn.addEventListener('click', () => {
+      currentPage = i;
+      renderList(filteredData);
+    });
+    pageEl.appendChild(btn);
+  }
+
+  // 下一页
+  const nextBtn = document.createElement('button');
+  nextBtn.textContent = '下一页';
+  nextBtn.disabled = currentPage === pageCount;
+  nextBtn.addEventListener('click', () => {
+    if (currentPage < pageCount) {
+      currentPage++;
+      renderList(filteredData);
+    }
+  });
+  pageEl.appendChild(nextBtn);
+}
+
+// 复制文本
+function copyText(el) {
+  const item = el.closest('.item');
+  const text = `${item.querySelector('.cn').textContent}\n${item.querySelector('.en').textContent}`;
+  
+  navigator.clipboard.writeText(text).then(() => {
+    const toast = document.getElementById('toast');
+    toast.classList.add('show');
+    setTimeout(() => {
+      toast.classList.remove('show');
+    }, 2000);
+  });
+}
+
+// 搜索和筛选
+function filterData() {
+  const searchVal = document.getElementById('search').value.toLowerCase().trim();
+  const epVal = document.getElementById('ep').value;
+  
+  filteredData = data.filter(item => {
+    const matchSearch = item.cn.toLowerCase().includes(searchVal) || item.en.toLowerCase().includes(searchVal);
+    const matchEp = epVal === 'all' || item.episode === epVal;
+    return matchSearch && matchEp;
+  });
+  
+  currentPage = 1;
+  renderList(filteredData);
+}
+
+// 绑定事件
+document.getElementById('search').addEventListener('input', filterData);
+document.getElementById('ep').addEventListener('change', filterData);
+
+// 初始化
+renderList(filteredData);
+</script>
+</body>
+</html>
